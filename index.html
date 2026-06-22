@@ -5,376 +5,745 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VeriEstate — Verified Property, Verified Trust</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* ============================================================
+   DESIGN TOKENS — Light mode (default)
+   Refined palette: deep navy ink, warm ivory paper, terracotta
+   accent replaced with a richer bordeaux, verified green deepened
+   ============================================================ */
 :root{
-  --ink:#1A2B23;
-  --paper:#FAF6EE;
-  --paper-deep:#F1EADC;
-  --stamp:#C1440E;
-  --verified:#3D7A5C;
-  --gold:#D4A24E;
-  --line:#E2D9C6;
-  --line-strong:#CBBFA6;
-  --muted:#7A7165;
-  --white:#FFFFFF;
-  --radius:4px;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
-body{
-  font-family:'Inter',sans-serif;
-  background:var(--paper);
-  color:var(--ink);
-  -webkit-font-smoothing:antialiased;
-}
-h1,h2,h3,h4,.display{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-0.01em;}
-.mono{font-family:'JetBrains Mono',monospace;}
-a{color:inherit;text-decoration:none;}
-button{font-family:inherit;cursor:pointer;}
-img{max-width:100%;display:block;}
-::selection{background:var(--gold);color:var(--ink);}
+  /* Surface */
+  --bg:          #F5F2EC;
+  --bg-deep:     #EDE8DD;
+  --surface:     #FFFFFF;
+  --surface-2:   #F9F7F2;
 
-@media (prefers-reduced-motion: reduce){
-  *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+  /* Type */
+  --text-primary:  #1C1917;
+  --text-secondary:#57534E;
+  --text-muted:    #A8A29E;
+
+  /* Brand accents */
+  --accent:      #9B2C2C;    /* deep bordeaux — replaces clay/stamp */
+  --accent-soft: #FEF2F2;
+  --accent-mid:  #C0392B;    /* hover state */
+  --verified:    #1A5C3F;    /* deep forest green */
+  --verified-soft:#ECFDF5;
+  --gold:        #B45309;    /* amber — readable on ivory */
+  --gold-soft:   #FEF3C7;
+
+  /* Borders */
+  --border:      #D6D0C4;
+  --border-strong:#B8B0A2;
+
+  /* Nav */
+  --nav-bg:      rgba(245,242,236,0.88);
+
+  /* Shadows (flat ink-style) */
+  --shadow-card: 5px 6px 0 var(--border);
+  --shadow-card-hover: 7px 9px 0 var(--border-strong);
+
+  /* Typography scale */
+  --font-serif:  'DM Serif Display', Georgia, serif;
+  --font-sans:   'DM Sans', system-ui, sans-serif;
+  --font-mono:   'IBM Plex Mono', 'Courier New', monospace;
+  --font-size-xs:   11px;
+  --font-size-sm:   13px;
+  --font-size-base: 15px;
+  --font-size-md:   17px;
+  --font-size-lg:   20px;
+  --font-size-xl:   24px;
+  --font-size-2xl:  32px;
+  --font-size-3xl:  clamp(38px, 5.5vw, 66px);
+
+  /* Radius */
+  --r: 2px;
+
+  /* Transition */
+  --ease: .18s ease;
 }
 
-/* ---------- Layout shell ---------- */
-#app{min-height:100vh;display:flex;flex-direction:column;}
+/* ============================================================
+   DARK THEME — applied via html.dark
+   ============================================================ */
+html.dark{
+  --bg:           #141211;
+  --bg-deep:      #1C1917;
+  --surface:      #1F1D1B;
+  --surface-2:    #2A2623;
 
-/* ---------- Top nav ---------- */
+  --text-primary:  #F5F2EC;
+  --text-secondary:#A8A29E;
+  --text-muted:    #6B6560;
+
+  --accent:      #E05252;
+  --accent-soft: #2C1515;
+  --accent-mid:  #F17070;
+  --verified:    #34A871;
+  --verified-soft:#0E2A1C;
+  --gold:        #F59E0B;
+  --gold-soft:   #1C1506;
+
+  --border:      #2E2B28;
+  --border-strong:#3D3A36;
+
+  --nav-bg:      rgba(20,18,17,0.90);
+  --shadow-card: 5px 6px 0 #0A0A0A;
+  --shadow-card-hover: 7px 9px 0 #000;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--ease), color var(--ease);
+}
+h1,h2,h3,h4,.serif { font-family:var(--font-serif); font-weight:400; letter-spacing:-0.01em; line-height:1.1; }
+.mono { font-family:var(--font-mono); }
+a { color:inherit; text-decoration:none; }
+button { font-family:inherit; cursor:pointer; }
+img { max-width:100%; display:block; }
+::selection { background:var(--gold-soft); color:var(--text-primary); }
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+}
+
+/* ============================================================
+   HAMBURGER + SLIDE PANEL
+   ============================================================ */
+.hamburger-btn{
+  display:flex; flex-direction:column; justify-content:center; gap:5px;
+  width:36px; height:36px; border:1px solid var(--border-strong); border-radius:var(--r);
+  background:var(--surface); cursor:pointer; padding:0; flex-shrink:0; transition:var(--ease);
+}
+.hamburger-btn:hover{ border-color:var(--accent); }
+.hamburger-btn span{
+  display:block; height:1.5px; width:16px; margin:0 auto; background:var(--text-primary);
+  border-radius:2px; transition:.22s ease;
+}
+.hamburger-btn.open span:nth-child(1){ transform:translateY(6.5px) rotate(45deg); }
+.hamburger-btn.open span:nth-child(2){ opacity:0; }
+.hamburger-btn.open span:nth-child(3){ transform:translateY(-6.5px) rotate(-45deg); }
+
+.menu-overlay{
+  position:fixed; inset:0; background:rgba(10,9,8,0.55);
+  z-index:90; opacity:0; pointer-events:none; transition:opacity .25s ease;
+}
+.menu-overlay.open{ opacity:1; pointer-events:auto; }
+
+.slide-panel{
+  position:fixed; top:0; right:0; bottom:0; width:340px; max-width:86vw;
+  background:var(--bg); z-index:95; border-left:1px solid var(--border);
+  box-shadow:-16px 0 40px rgba(0,0,0,0.18);
+  transform:translateX(100%); transition:transform .3s cubic-bezier(.22,.68,0,1);
+  display:flex; flex-direction:column;
+}
+.slide-panel.open{ transform:translateX(0); }
+.slide-panel-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px 24px; border-bottom:1px solid var(--border);
+}
+.slide-panel-head .logo{ font-size:18px; }
+.slide-panel-close{
+  width:32px; height:32px; border:1px solid var(--border-strong); border-radius:50%;
+  background:none; cursor:pointer; font-size:15px; color:var(--text-muted);
+  display:flex; align-items:center; justify-content:center; transition:var(--ease);
+}
+.slide-panel-close:hover{ border-color:var(--accent); color:var(--accent); }
+.slide-panel-nav{ padding:16px 10px; display:flex; flex-direction:column; }
+.slide-panel-nav a{
+  padding:15px 14px; font-family:var(--font-serif); font-size:22px;
+  color:var(--text-primary); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; transition:var(--ease);
+}
+.slide-panel-nav a:hover{ color:var(--accent); padding-left:20px; }
+.slide-panel-nav a .arrow{ font-family:var(--font-mono); font-size:13px; opacity:0.4; }
+.slide-panel-foot{
+  margin-top:auto; padding:20px 24px; border-top:1px solid var(--border);
+  font-family:var(--font-mono); font-size:11px; color:var(--text-muted);
+  display:flex; flex-direction:column; gap:5px;
+}
+body.menu-locked{ overflow:hidden; }
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+.theme-toggle{
+  width:36px; height:36px; border-radius:var(--r); border:1px solid var(--border-strong);
+  background:var(--surface); display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:var(--ease); font-size:16px; line-height:1;
+}
+.theme-toggle:hover{ border-color:var(--accent); }
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+#app{ min-height:100vh; display:flex; flex-direction:column; }
+
+/* ============================================================
+   TOP NAV
+   ============================================================ */
 .nav{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:18px 32px;border-bottom:1px solid var(--line);
-  background:var(--paper);position:sticky;top:0;z-index:50;
-  backdrop-filter:blur(8px);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 36px; border-bottom:1px solid var(--border);
+  background:var(--nav-bg); position:sticky; top:0; z-index:50;
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:background var(--ease), box-shadow var(--ease);
 }
-.nav-left{display:flex;align-items:center;gap:14px;}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;font-family:'Fraunces',serif;}
+.nav.scrolled{ box-shadow:0 1px 0 var(--border-strong); }
+.nav-left{ display:flex; align-items:center; gap:14px; }
+
+.logo{
+  display:flex; align-items:center; gap:11px;
+  font-family:var(--font-serif); font-size:20px; font-weight:400;
+  letter-spacing:-0.01em; color:var(--text-primary);
+}
 .logo .seal{
-  width:36px;height:36px;border-radius:50%;
-  border:2px solid var(--stamp);
-  display:flex;align-items:center;justify-content:center;
-  font-size:12px;font-weight:700;color:var(--stamp);
-  font-family:'JetBrains Mono',monospace;
-  position:relative;transform:rotate(-8deg);
-  flex-shrink:0;
+  width:34px; height:34px; border-radius:50%;
+  border:1.5px solid var(--accent); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10.5px; font-weight:600; color:var(--accent);
+  font-family:var(--font-mono); position:relative; transform:rotate(-7deg);
 }
 .logo .seal::before{
-  content:'';position:absolute;inset:-5px;border-radius:50%;
-  border:1px dashed var(--stamp);opacity:0.35;
-}
-.nav-links{display:flex;gap:26px;align-items:center;}
-.nav-links a, .nav-links button{
-  font-size:14px;font-weight:600;color:var(--muted);
-  background:none;border:none;padding:8px 2px;
-  border-bottom:2px solid transparent;transition:.15s;
-}
-.nav-links a.active, .nav-links a:hover, .nav-links button:hover{color:var(--ink);border-color:var(--stamp);}
-.btn{
-  padding:11px 22px;border-radius:3px;border:none;
-  font-weight:600;font-size:14px;transition:.15s;
-  font-family:'Inter',sans-serif;letter-spacing:0.01em;
-}
-.btn-primary{background:var(--ink);color:var(--paper);}
-.btn-primary:hover{background:var(--stamp);transform:translateY(-1px);}
-.btn-outline{background:transparent;border:1.5px solid var(--ink);color:var(--ink);}
-.btn-outline:hover{background:var(--ink);color:var(--paper);}
-.btn-green{background:var(--verified);color:white;}
-.btn-green:hover{background:#2F6047;}
-.btn-clay{background:var(--stamp);color:white;}
-.btn-sm{padding:7px 15px;font-size:13px;}
-.btn-danger{background:#A6402C;color:white;}
-.btn-danger:hover{background:#8A3322;}
-.btn:disabled{opacity:.5;cursor:not-allowed;}
-.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
-  outline:2px solid var(--stamp);outline-offset:2px;
+  content:''; position:absolute; inset:-5px; border-radius:50%;
+  border:1px dashed var(--accent); opacity:0.3;
 }
 
-/* ---------- Hero ---------- */
+.nav-links{ display:flex; gap:22px; align-items:center; }
+.nav-links a, .nav-links button{
+  font-size:var(--font-size-sm); font-weight:500; color:var(--text-secondary);
+  background:none; border:none; padding:6px 0;
+  border-bottom:1.5px solid transparent; transition:var(--ease);
+  letter-spacing:0.01em;
+}
+.nav-links a.active, .nav-links a:hover, .nav-links button:hover{
+  color:var(--text-primary); border-color:var(--accent);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  padding:10px 22px; border-radius:var(--r); border:none;
+  font-weight:500; font-size:var(--font-size-sm); transition:var(--ease);
+  font-family:var(--font-sans); letter-spacing:0.02em; display:inline-flex;
+  align-items:center; gap:6px;
+}
+.btn-primary{
+  background:var(--text-primary); color:var(--bg);
+}
+.btn-primary:hover{ background:var(--accent); transform:translateY(-1px); }
+.btn-outline{
+  background:transparent; border:1px solid var(--border-strong); color:var(--text-primary);
+}
+.btn-outline:hover{ background:var(--text-primary); color:var(--bg); }
+.btn-green{ background:var(--verified); color:#fff; }
+.btn-green:hover{ opacity:.88; transform:translateY(-1px); }
+.btn-clay{ background:var(--accent); color:#fff; }
+.btn-clay:hover{ background:var(--accent-mid); transform:translateY(-1px); }
+.btn-sm{ padding:7px 15px; font-size:12px; }
+.btn-danger{ background:#7F1D1D; color:#fff; }
+.btn-danger:hover{ background:#991B1B; }
+.btn:disabled{ opacity:.45; cursor:not-allowed; transform:none !important; }
+.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px;
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
 .hero{
-  padding:80px 32px 60px;max-width:1240px;margin:0 auto;width:100%;
-  display:grid;grid-template-columns:1.05fr 0.95fr;gap:64px;align-items:center;
+  padding:80px 36px 64px; max-width:1260px; margin:0 auto; width:100%;
+  display:grid; grid-template-columns:1.05fr 0.95fr; gap:72px; align-items:center;
 }
 .hero-eyebrow{
-  font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;
-  color:var(--stamp);text-transform:uppercase;margin-bottom:22px;font-weight:700;
-  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-mono); font-size:var(--font-size-xs); letter-spacing:.16em;
+  color:var(--accent); text-transform:uppercase; margin-bottom:22px; font-weight:600;
+  display:flex; align-items:center; gap:10px;
 }
-.hero-eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--stamp);}
+.hero-eyebrow::before{ content:''; display:block; width:26px; height:1px; background:var(--accent); }
 .hero h1{
-  font-size:clamp(40px,5.5vw,68px);line-height:1.04;font-weight:600;
-  letter-spacing:-0.02em;margin-bottom:24px;
+  font-size:var(--font-size-3xl); line-height:1.06; font-weight:400;
+  letter-spacing:-0.025em; margin-bottom:22px; color:var(--text-primary);
 }
-.hero h1 .accent{font-style:italic;font-weight:500;color:var(--stamp);}
-.hero p{font-size:18px;color:var(--muted);max-width:480px;margin-bottom:34px;line-height:1.65;}
-.hero-cta{display:flex;gap:14px;flex-wrap:wrap;}
+.hero h1 .accent{ font-style:italic; color:var(--accent); }
+.hero p{
+  font-size:var(--font-size-md); color:var(--text-secondary);
+  max-width:470px; margin-bottom:34px; line-height:1.7; font-weight:300;
+}
+.hero-cta{ display:flex; gap:12px; flex-wrap:wrap; }
 
-/* ---------- Certificate (signature element) ---------- */
+/* ============================================================
+   CERTIFICATE
+   ============================================================ */
 .certificate{
-  position:relative;background:var(--white);
-  border:1.5px solid var(--ink);
-  padding:34px 30px 28px;
-  max-width:400px;margin:0 auto;
+  position:relative; background:var(--surface);
+  border:1px solid var(--border-strong);
+  padding:32px 28px 26px; max-width:400px; margin:0 auto;
   transform:rotate(2deg);
-  box-shadow:10px 12px 0 var(--paper-deep), 10px 12px 0 1px var(--line-strong);
+  box-shadow:8px 10px 0 var(--bg-deep), 8px 10px 0 1px var(--border);
 }
 .certificate::before{
-  content:'';position:absolute;inset:8px;border:1px dashed var(--line-strong);pointer-events:none;
+  content:''; position:absolute; inset:8px;
+  border:1px dashed var(--border); pointer-events:none;
 }
-.cert-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
-.cert-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;}
-.cert-id{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);}
-.cert-photo{width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:16px;border:1px solid var(--line);}
-.cert-title{font-size:21px;margin-bottom:6px;line-height:1.2;}
-.cert-meta{font-size:13px;color:var(--muted);margin-bottom:16px;}
-.cert-price{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--ink);}
+.cert-header{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+.cert-eyebrow{
+  font-family:var(--font-mono); font-size:9.5px; letter-spacing:.18em;
+  color:var(--text-muted); text-transform:uppercase;
+}
+.cert-id{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); }
+.cert-photo{
+  width:100%; aspect-ratio:16/10; object-fit:cover;
+  margin-bottom:16px; border:1px solid var(--border);
+  background:var(--bg-deep);
+}
+.cert-title{ font-family:var(--font-serif); font-size:20px; margin-bottom:6px; line-height:1.2; }
+.cert-meta{ font-size:12.5px; color:var(--text-muted); margin-bottom:16px; }
+.cert-price{ font-family:var(--font-serif); font-size:26px; color:var(--text-primary); }
 .cert-stamp{
-  position:absolute;top:30px;right:-18px;
-  width:84px;height:84px;border-radius:50%;
-  border:2.5px solid var(--verified);color:var(--verified);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-family:'JetBrains Mono',monospace;text-align:center;
-  transform:rotate(12deg);background:rgba(61,122,92,0.04);
-  animation:stamp-in 0.6s cubic-bezier(.2,1.4,.4,1) 0.3s both;
+  position:absolute; top:28px; right:-18px; width:82px; height:82px; border-radius:50%;
+  border:2px solid var(--verified); color:var(--verified);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:var(--font-mono); text-align:center; transform:rotate(12deg);
+  background:var(--verified-soft);
+  animation:stamp-in 0.55s cubic-bezier(.2,1.4,.4,1) 0.25s both;
 }
 .cert-stamp::before{
-  content:'';position:absolute;inset:-6px;border-radius:50%;border:1px dotted var(--verified);opacity:.5;
+  content:''; position:absolute; inset:-6px; border-radius:50%;
+  border:1px dotted var(--verified); opacity:.4;
 }
-.cert-stamp .check{font-size:22px;line-height:1;margin-bottom:2px;}
-.cert-stamp .word{font-size:9px;letter-spacing:.1em;font-weight:700;}
+.cert-stamp .check{ font-size:21px; line-height:1; margin-bottom:2px; }
+.cert-stamp .word{ font-size:8.5px; letter-spacing:.1em; font-weight:600; }
 @keyframes stamp-in{
-  0%{transform:rotate(12deg) scale(2.2);opacity:0;}
-  60%{opacity:1;}
-  100%{transform:rotate(12deg) scale(1);opacity:1;}
+  0%{ transform:rotate(12deg) scale(2.2); opacity:0; }
+  60%{ opacity:1; }
+  100%{ transform:rotate(12deg) scale(1); opacity:1; }
 }
 .cert-perf{
-  border-top:1px dashed var(--line-strong);margin-top:18px;padding-top:14px;
-  display:flex;justify-content:space-between;align-items:center;
-  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);
+  border-top:1px dashed var(--border); margin-top:16px; padding-top:12px;
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--font-mono); font-size:10px; color:var(--text-muted);
 }
 
-/* stat strip */
+/* ============================================================
+   STATS STRIP
+   ============================================================ */
 .stats-strip{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  max-width:1240px;margin:0 auto;width:100%;
+  display:grid; grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  max-width:1260px; margin:0 auto; width:100%;
 }
-.stat-cell{padding:30px 32px;border-right:1px solid var(--line);}
-.stat-cell:last-child{border-right:none;}
-.stat-cell .num{font-family:'Fraunces',serif;font-size:36px;font-weight:600;color:var(--ink);}
-.stat-cell .label{font-size:13px;color:var(--muted);margin-top:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.03em;}
+.stat-cell{ padding:28px 36px; border-right:1px solid var(--border); }
+.stat-cell:last-child{ border-right:none; }
+.stat-cell .num{
+  font-family:var(--font-serif); font-size:40px; color:var(--text-primary); line-height:1;
+}
+.stat-cell .label{
+  font-size:var(--font-size-xs); color:var(--text-muted); margin-top:8px;
+  font-family:var(--font-mono); letter-spacing:.04em; text-transform:uppercase;
+}
 
-/* ---------- Page container ---------- */
-.page{max-width:1240px;margin:0 auto;padding:48px 32px;width:100%;flex:1;}
-.page h2{font-size:32px;margin-bottom:8px;}
-.page-sub{color:var(--muted);font-size:14px;margin-bottom:32px;}
+/* ============================================================
+   PAGE CONTAINER
+   ============================================================ */
+.page{ max-width:1260px; margin:0 auto; padding:52px 36px; width:100%; flex:1; }
+.page h2{ font-size:var(--font-size-2xl); margin-bottom:8px; color:var(--text-primary); }
+.page-sub{ color:var(--text-secondary); font-size:var(--font-size-sm); margin-bottom:32px; font-weight:400; }
 
-/* ---------- "How it works" — process ledger ---------- */
+/* ============================================================
+   PROCESS ROW
+   ============================================================ */
 .process-row{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  border:1px solid var(--ink);
+  display:grid; grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--border-strong);
 }
 .process-cell{
-  padding:28px 26px;border-right:1px solid var(--ink);position:relative;
+  padding:28px 26px; border-right:1px solid var(--border-strong);
+  background:var(--surface);
 }
-.process-cell:last-child{border-right:none;}
+.process-cell:last-child{ border-right:none; }
 .process-num{
-  font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--stamp);
-  font-weight:700;letter-spacing:.1em;margin-bottom:14px;
+  font-family:var(--font-mono); font-size:11px; color:var(--accent);
+  font-weight:600; letter-spacing:.12em; margin-bottom:14px; text-transform:uppercase;
 }
-.process-cell h3{font-size:19px;margin-bottom:10px;}
-.process-cell p{font-size:13.5px;color:var(--muted);line-height:1.6;}
+.process-cell h3{ font-size:var(--font-size-lg); margin-bottom:10px; }
+.process-cell p{ font-size:var(--font-size-sm); color:var(--text-secondary); line-height:1.65; }
 
-/* ---------- Property grid / certificate cards ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px;}
+/* ============================================================
+   PROPERTY CARDS
+   ============================================================ */
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:24px; }
 .card{
-  background:var(--white);border:1px solid var(--ink);border-radius:0;
-  overflow:visible;display:flex;flex-direction:column;transition:.18s;
-  position:relative;
+  background:var(--surface); border:1px solid var(--border);
+  display:flex; flex-direction:column; transition:var(--ease); position:relative;
 }
-.card:hover{transform:translateY(-3px);box-shadow:6px 8px 0 var(--line-strong);}
-.card-img-wrap{position:relative;overflow:hidden;border-bottom:1px solid var(--ink);}
-.card-img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--paper-deep);display:block;}
+.card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow-card-hover);
+  border-color:var(--border-strong);
+}
+.card-img-wrap{ position:relative; overflow:hidden; border-bottom:1px solid var(--border); }
+.card-img{
+  width:100%; aspect-ratio:4/3; object-fit:cover;
+  background:var(--bg-deep); display:block;
+}
 .card-stamp{
-  position:absolute;top:10px;right:10px;
-  width:54px;height:54px;border-radius:50%;
-  border:2px solid var(--verified);color:var(--verified);
-  background:rgba(255,255,255,0.85);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-family:'JetBrains Mono',monospace;text-align:center;transform:rotate(10deg);
+  position:absolute; top:10px; right:10px;
+  width:52px; height:52px; border-radius:50%;
+  border:1.5px solid var(--verified); color:var(--verified);
+  background:rgba(255,255,255,0.9);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:var(--font-mono); text-align:center; transform:rotate(10deg);
 }
-.card-stamp .check{font-size:15px;line-height:1;}
-.card-stamp .word{font-size:6.5px;letter-spacing:.08em;font-weight:700;}
-.card-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1;}
-.card-title{font-weight:600;font-size:17px;font-family:'Fraunces',serif;line-height:1.25;}
-.card-price{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);font-size:19px;}
-.card-loc{font-size:13px;color:var(--muted);}
+html.dark .card-stamp{ background:rgba(30,30,30,0.9); }
+.card-stamp .check{ font-size:14px; line-height:1; }
+.card-stamp .word{ font-size:6px; letter-spacing:.08em; font-weight:600; }
+.card-body{ padding:18px; display:flex; flex-direction:column; gap:7px; flex:1; }
+.card-title{
+  font-family:var(--font-serif); font-size:17px; line-height:1.25;
+  color:var(--text-primary);
+}
+.card-price{
+  font-family:var(--font-serif); font-size:19px; color:var(--text-primary);
+}
+.card-loc{ font-size:var(--font-size-sm); color:var(--text-secondary); }
 .card-foot{
-  border-top:1px dashed var(--line-strong);margin-top:6px;padding-top:10px;
-  display:flex;justify-content:space-between;align-items:center;
-  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.04em;
+  border-top:1px solid var(--border); margin-top:6px; padding-top:10px;
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--font-mono); font-size:10px; color:var(--text-muted);
+  letter-spacing:.04em; text-transform:uppercase;
 }
 
+/* ============================================================
+   BADGES
+   ============================================================ */
 .badge{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
-  padding:5px 11px;border-radius:99px;width:fit-content;font-family:'JetBrains Mono',monospace;
-  border:1px solid currentColor;
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.1em;
+  padding:4px 10px; border-radius:99px; width:fit-content;
+  font-family:var(--font-mono); border:1px solid currentColor;
 }
-.badge-approved{background:#EAF4EE;color:var(--verified);}
-.badge-pending{background:#FBF1E0;color:#9C6B16;}
-.badge-rejected{background:#F8E9E4;color:var(--stamp);}
-.badge-sold{background:#EAE6F4;color:#5C4F9C;}
-.badge-new{background:#EAE6F4;color:#5C4F9C;}
-.badge-assigned{background:#FBF1E0;color:#9C6B16;}
-.badge-completed{background:#EAF4EE;color:var(--verified);}
-.badge-cancelled{background:#F8E9E4;color:var(--stamp);}
+.badge-approved{ background:var(--verified-soft); color:var(--verified); }
+.badge-pending{ background:var(--gold-soft); color:var(--gold); }
+.badge-rejected{ background:var(--accent-soft); color:var(--accent); }
+.badge-sold{ background:#EDE9FE; color:#5B21B6; }
+.badge-new{ background:#EDE9FE; color:#5B21B6; }
+.badge-assigned{ background:var(--gold-soft); color:var(--gold); }
+.badge-completed{ background:var(--verified-soft); color:var(--verified); }
+.badge-cancelled{ background:var(--accent-soft); color:var(--accent); }
+html.dark .badge-sold, html.dark .badge-new{ background:#1E1A2E; color:#A78BFA; }
 
-/* ---------- Forms ---------- */
+/* ============================================================
+   FORMS
+   ============================================================ */
 .auth-wrap{
-  max-width:430px;margin:50px auto;padding:40px;background:var(--white);
-  border:1.5px solid var(--ink);position:relative;
-  box-shadow:8px 10px 0 var(--line-strong);
+  max-width:420px; margin:52px auto; padding:40px;
+  background:var(--surface); border:1px solid var(--border-strong);
+  box-shadow:var(--shadow-card);
 }
-.auth-wrap h2{margin-bottom:8px;}
-.field{margin-bottom:18px;}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;letter-spacing:.01em;}
+.auth-wrap h2{ margin-bottom:6px; }
+.field{ margin-bottom:18px; }
+.field label{
+  display:block; font-size:var(--font-size-sm); font-weight:500;
+  margin-bottom:7px; letter-spacing:0.01em; color:var(--text-secondary);
+}
 .field input, .field select, .field textarea{
-  width:100%;padding:11px 13px;border:1.5px solid var(--line-strong);border-radius:3px;
-  font-size:14px;font-family:inherit;background:var(--paper);color:var(--ink);transition:.15s;
+  width:100%; padding:10px 13px; border:1px solid var(--border-strong); border-radius:var(--r);
+  font-size:var(--font-size-sm); font-family:var(--font-sans);
+  background:var(--bg); color:var(--text-primary); transition:var(--ease);
 }
-.field input:focus, .field select:focus, .field textarea:focus{outline:none;border-color:var(--stamp);background:var(--white);}
-.role-toggle{display:flex;gap:8px;}
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline:none; border-color:var(--accent); background:var(--surface);
+}
+.role-toggle{ display:flex; gap:8px; }
 .role-toggle label{
-  flex:1;border:1.5px solid var(--line-strong);border-radius:3px;padding:11px;text-align:center;
-  font-size:13px;font-weight:600;cursor:pointer;transition:.15s;background:var(--paper);
+  flex:1; border:1px solid var(--border-strong); border-radius:var(--r);
+  padding:10px; text-align:center; font-size:var(--font-size-sm);
+  font-weight:500; cursor:pointer; transition:var(--ease); background:var(--bg);
+  color:var(--text-secondary);
 }
-.role-toggle input{display:none;}
-.role-toggle label:has(input:checked){border-color:var(--stamp);background:#FBF1E0;color:var(--stamp);}
-.error-msg{background:#F8E9E4;color:var(--stamp);padding:11px 13px;border-radius:3px;font-size:13px;margin-bottom:16px;border:1px solid var(--stamp);}
-.success-msg{background:#EAF4EE;color:var(--verified);padding:11px 13px;border-radius:3px;font-size:13px;margin-bottom:16px;border:1px solid var(--verified);}
-.muted-link{font-size:13px;color:var(--muted);margin-top:20px;text-align:center;}
-.muted-link a{color:var(--stamp);font-weight:600;}
+.role-toggle input{ display:none; }
+.role-toggle label:has(input:checked){
+  border-color:var(--accent); background:var(--accent-soft); color:var(--accent);
+}
+.error-msg{
+  background:var(--accent-soft); color:var(--accent);
+  padding:10px 13px; border-radius:var(--r); font-size:var(--font-size-sm);
+  margin-bottom:16px; border:1px solid var(--accent);
+}
+.success-msg{
+  background:var(--verified-soft); color:var(--verified);
+  padding:10px 13px; border-radius:var(--r); font-size:var(--font-size-sm);
+  margin-bottom:16px; border:1px solid var(--verified);
+}
+.muted-link{
+  font-size:var(--font-size-sm); color:var(--text-muted); margin-top:20px; text-align:center;
+}
+.muted-link a{ color:var(--accent); font-weight:500; }
 
-/* ---------- Dashboard ---------- */
-.dash-layout{display:grid;grid-template-columns:230px 1fr;gap:0;min-height:calc(100vh - 71px);}
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+.dash-layout{ display:grid; grid-template-columns:220px 1fr; gap:0; min-height:calc(100vh - 68px); }
 .sidebar{
-  border-right:1px solid var(--line);padding:28px 18px;background:var(--paper-deep);
+  border-right:1px solid var(--border); padding:28px 16px;
+  background:var(--surface-2);
 }
 .sidebar a, .sidebar button{
-  display:block;width:100%;text-align:left;padding:10px 14px;border-radius:3px;
-  font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px;border:none;background:none;
-  transition:.15s;
+  display:block; width:100%; text-align:left; padding:9px 13px; border-radius:var(--r);
+  font-size:var(--font-size-sm); font-weight:500; color:var(--text-secondary);
+  margin-bottom:3px; border:none; background:none; transition:var(--ease); letter-spacing:0.01em;
 }
-.sidebar a.active{background:var(--ink);color:var(--paper);}
-.sidebar a:hover, .sidebar button:hover{background:var(--white);color:var(--ink);}
+.sidebar a.active{ background:var(--text-primary); color:var(--bg); }
+.sidebar a:hover, .sidebar button:hover{ background:var(--surface); color:var(--text-primary); }
 .sidebar .group-label{
-  font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.14em;padding:14px 14px 8px;font-weight:700;
+  font-family:var(--font-mono); font-size:10px; color:var(--text-muted);
+  text-transform:uppercase; letter-spacing:.16em; padding:16px 13px 8px; font-weight:600;
 }
-.dash-main{padding:36px;}
+.dash-main{ padding:36px; }
 
 /* stat cards */
-.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;margin-bottom:36px;background:var(--ink);border:1px solid var(--ink);}
-.stat-card{background:var(--white);padding:20px;}
-.stat-card .num{font-family:'Fraunces',serif;font-size:30px;font-weight:600;}
-.stat-card .label{font-size:11px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;}
+.stat-cards{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:1px; margin-bottom:36px; background:var(--border); border:1px solid var(--border);
+}
+.stat-card{ background:var(--surface); padding:20px 22px; }
+.stat-card .num{ font-family:var(--font-serif); font-size:30px; color:var(--text-primary); }
+.stat-card .label{
+  font-size:10px; color:var(--text-muted); margin-top:6px;
+  text-transform:uppercase; letter-spacing:.1em; font-family:var(--font-mono);
+}
 
-/* table */
-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--ink);}
-th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13px;}
-th{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--paper-deep);font-weight:700;}
-tr:last-child td{border-bottom:none;}
-tr:hover td{background:var(--paper-deep);}
+/* tables */
+table{ width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--border); }
+th,td{ text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); font-size:var(--font-size-sm); }
+th{
+  font-family:var(--font-mono); font-size:10px; text-transform:uppercase;
+  letter-spacing:.1em; color:var(--text-muted); background:var(--surface-2); font-weight:600;
+}
+tr:last-child td{ border-bottom:none; }
+tr:hover td{ background:var(--surface-2); }
+td select{
+  padding:5px 8px; border:1px solid var(--border-strong); border-radius:var(--r);
+  font-size:12px; font-family:var(--font-sans); background:var(--bg); color:var(--text-primary);
+}
 
 /* approval card */
-.approval-card{background:var(--white);border:1px solid var(--ink);padding:22px;margin-bottom:18px;display:grid;grid-template-columns:210px 1fr;gap:24px;}
-.approval-card img{width:210px;height:148px;object-fit:cover;border:1px solid var(--line);}
-.approval-actions{display:flex;gap:10px;margin-top:14px;}
-.approval-actions textarea{flex:1;}
+.approval-card{
+  background:var(--surface); border:1px solid var(--border); padding:22px;
+  margin-bottom:16px; display:grid; grid-template-columns:200px 1fr; gap:22px;
+}
+.approval-card img{ width:200px; height:140px; object-fit:cover; border:1px solid var(--border); }
+.approval-actions{ display:flex; gap:10px; margin-top:14px; }
+.approval-actions textarea{ flex:1; min-height:40px; }
 
-/* map mock */
-.map-view{display:grid;grid-template-columns:1fr 380px;gap:24px;}
+/* ============================================================
+   MAP
+   ============================================================ */
+.map-view{ display:grid; grid-template-columns:1fr 360px; gap:22px; }
 .map-canvas{
-  background:var(--paper-deep);
-  border:1px solid var(--ink);
-  height:560px;position:relative;overflow:hidden;
+  background:var(--bg-deep); border:1px solid var(--border);
+  height:560px; position:relative; overflow:hidden;
 }
 .map-canvas .grid-lines{
-  position:absolute;inset:0;
-  background-image:linear-gradient(var(--line) 1px, transparent 1px),linear-gradient(90deg,var(--line) 1px, transparent 1px);
-  background-size:40px 40px;opacity:.6;
+  position:absolute; inset:0;
+  background-image:linear-gradient(var(--border) 1px, transparent 1px),
+                   linear-gradient(90deg,var(--border) 1px, transparent 1px);
+  background-size:38px 38px; opacity:.7;
 }
 .map-pin{
-  position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 0;
-  background:var(--stamp);transform:rotate(-45deg);
-  display:flex;align-items:center;justify-content:center;cursor:pointer;
-  box-shadow:2px 2px 0 var(--ink);transition:.15s;border:1px solid var(--ink);
+  position:absolute; width:28px; height:28px; border-radius:50% 50% 50% 0;
+  background:var(--accent); transform:rotate(-45deg);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  box-shadow:2px 2px 0 rgba(0,0,0,0.3); transition:var(--ease); border:1px solid rgba(0,0,0,0.2);
 }
-.map-pin:hover, .map-pin.active{background:var(--verified);transform:rotate(-45deg) scale(1.18);}
-.map-pin span{transform:rotate(45deg);color:white;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;}
-.map-list{max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:2px;}
-.map-list-item{display:flex;gap:12px;padding:12px;border:1px solid var(--line);cursor:pointer;background:var(--white);transition:.15s;}
-.map-list-item.active{border-color:var(--stamp);background:#FBF1E0;}
-.map-list-item:hover{border-color:var(--ink);}
-.map-list-item img{width:64px;height:64px;object-fit:cover;flex-shrink:0;border:1px solid var(--line);}
+.map-pin:hover, .map-pin.active{ background:var(--verified); transform:rotate(-45deg) scale(1.2); }
+.map-pin span{ transform:rotate(45deg); color:white; font-size:10px; font-weight:600; font-family:var(--font-mono); }
+.map-list{ max-height:560px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+.map-list-item{
+  display:flex; gap:12px; padding:12px; border:1px solid var(--border);
+  cursor:pointer; background:var(--surface); transition:var(--ease);
+}
+.map-list-item.active{ border-color:var(--accent); background:var(--accent-soft); }
+.map-list-item:hover{ border-color:var(--border-strong); }
+.map-list-item img{ width:62px; height:62px; object-fit:cover; flex-shrink:0; border:1px solid var(--border); }
 
-/* filters */
-.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;}
-.filters input,.filters select{padding:9px 13px;border:1.5px solid var(--line-strong);border-radius:3px;font-size:13px;font-family:inherit;background:var(--white);}
-.filters input:focus, .filters select:focus{outline:none;border-color:var(--stamp);}
+/* ============================================================
+   FILTERS
+   ============================================================ */
+.filters{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:26px; }
+.filters input, .filters select{
+  padding:8px 13px; border:1px solid var(--border-strong); border-radius:var(--r);
+  font-size:var(--font-size-sm); font-family:var(--font-sans); background:var(--surface);
+  color:var(--text-primary);
+}
+.filters input:focus, .filters select:focus{ outline:none; border-color:var(--accent); }
 
-/* dropzone */
+/* ============================================================
+   DROPZONE
+   ============================================================ */
 .dropzone{
-  border:2px dashed var(--line-strong);border-radius:3px;padding:30px;text-align:center;
-  color:var(--muted);font-size:13px;background:var(--white);
+  border:1.5px dashed var(--border-strong); border-radius:var(--r); padding:28px;
+  text-align:center; color:var(--text-muted); font-size:var(--font-size-sm);
+  background:var(--surface); transition:var(--ease); cursor:pointer;
+}
+.dropzone:hover{ border-color:var(--accent); color:var(--accent); }
+
+/* ============================================================
+   PROPERTY DETAIL
+   ============================================================ */
+.detail-grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:36px; }
+.detail-img{
+  width:100%; aspect-ratio:4/3; object-fit:cover;
+  border:1px solid var(--border); margin-bottom:16px;
+}
+.detail-side{
+  background:var(--surface); border:1px solid var(--border-strong);
+  padding:26px; height:fit-content; box-shadow:var(--shadow-card);
 }
 
-/* property detail */
-.detail-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:36px;}
-.detail-img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--ink);margin-bottom:18px;}
-.detail-side{background:var(--white);border:1.5px solid var(--ink);padding:26px;height:fit-content;box-shadow:6px 8px 0 var(--line-strong);}
-
-/* footer */
-.footer{border-top:1px solid var(--line);padding:34px 32px;text-align:center;font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
-
-/* utility */
-.flex{display:flex;}
-.gap-8{gap:8px;}
-.between{justify-content:space-between;}
-.center{align-items:center;}
-.empty-state{text-align:center;padding:70px 20px;color:var(--muted);}
-.empty-state .icon{font-size:42px;margin-bottom:14px;}
-.toast{
-  position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--paper);
-  padding:14px 22px;border-radius:3px;font-size:14px;font-weight:600;
-  box-shadow:4px 5px 0 var(--stamp);z-index:200;
-  animation:slideup .25s ease;font-family:'JetBrains Mono',monospace;
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer{
+  border-top:1px solid var(--border); padding:52px 36px 32px;
+  font-size:var(--font-size-sm); color:var(--text-muted);
+  font-family:var(--font-sans); background:var(--surface-2);
 }
-@keyframes slideup{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
-
+.footer-inner{
+  max-width:1260px; margin:0 auto;
+  display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:44px; margin-bottom:44px;
+}
+.footer-brand .logo{ font-size:20px; margin-bottom:12px; }
+.footer-brand p{ font-size:var(--font-size-sm); color:var(--text-muted); line-height:1.7; max-width:260px; }
+.footer-col h4{
+  font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.14em;
+  color:var(--text-primary); margin-bottom:14px; font-family:var(--font-mono);
+}
+.footer-col a{ display:block; color:var(--text-muted); font-size:var(--font-size-sm); margin-bottom:9px; transition:var(--ease); }
+.footer-col a:hover{ color:var(--accent); }
+.footer-bottom{
+  border-top:1px solid var(--border); padding-top:20px; text-align:center;
+  max-width:1260px; margin:0 auto; font-size:var(--font-size-xs);
+  font-family:var(--font-mono); color:var(--text-muted); letter-spacing:.02em;
+}
 @media(max-width:860px){
-  .hero{grid-template-columns:1fr;padding:50px 20px;gap:48px;}
-  .hero h1{font-size:38px;}
-  .certificate{transform:rotate(0);max-width:340px;}
-  .stats-strip{grid-template-columns:1fr;}
-  .stat-cell{border-right:none;border-bottom:1px solid var(--line);}
-  .process-row{grid-template-columns:1fr;}
-  .process-cell{border-right:none;border-bottom:1px solid var(--ink);}
-  .process-cell:last-child{border-bottom:none;}
-  .dash-layout{grid-template-columns:1fr;}
-  .sidebar{display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:12px;gap:6px;}
-  .sidebar .group-label{display:none;}
-  .sidebar a, .sidebar button{white-space:nowrap;margin-bottom:0;}
-  .map-view{grid-template-columns:1fr;}
-  .approval-card{grid-template-columns:1fr;}
-  .approval-card img{width:100%;height:180px;}
-  .detail-grid{grid-template-columns:1fr;}
-  .nav{padding:14px 16px;}
-  .nav-links{gap:12px;}
-  .page{padding:28px 16px;}
-  .card:hover{transform:none;box-shadow:none;}
+  .footer-inner{ grid-template-columns:1fr 1fr; gap:28px; }
+  .footer-brand{ grid-column:1/-1; }
+}
+
+/* ============================================================
+   FEATURED SECTION / SECTION HEADER
+   ============================================================ */
+.featured-section{
+  max-width:1260px; margin:0 auto; padding:52px 36px; width:100%;
+  border-top:1px solid var(--border);
+}
+.section-header{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:30px; }
+.section-header h2{ font-size:26px; }
+.section-header a{
+  font-size:var(--font-size-sm); font-weight:500; color:var(--accent);
+  font-family:var(--font-mono); letter-spacing:.03em;
+}
+.section-header a:hover{ text-decoration:underline; }
+
+/* ============================================================
+   TRUST BAR
+   ============================================================ */
+.trust-bar{
+  background:var(--text-primary); color:var(--bg);
+  padding:18px 36px;
+  display:flex; align-items:center; justify-content:center; gap:40px; flex-wrap:wrap;
+  transition:background var(--ease);
+}
+.trust-item{
+  display:flex; align-items:center; gap:9px;
+  font-size:var(--font-size-xs); font-weight:500;
+  font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase;
+}
+.trust-dot{ width:6px; height:6px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeUp{ from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+.page, .hero, .featured-section{ animation:fadeUp .3s ease both; }
+
+@keyframes slideup{ from{transform:translateY(20px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast{
+  position:fixed; bottom:24px; right:24px;
+  background:var(--text-primary); color:var(--bg);
+  padding:13px 20px; border-radius:var(--r); font-size:var(--font-size-sm); font-weight:500;
+  box-shadow:4px 5px 0 var(--accent); z-index:200;
+  animation:slideup .22s ease; font-family:var(--font-mono); max-width:320px;
+}
+
+/* ============================================================
+   HERO LINK FIX
+   ============================================================ */
+.hero a[data-link]{ text-decoration:none; }
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.flex{ display:flex; }
+.gap-8{ gap:8px; }
+.between{ justify-content:space-between; }
+.center{ align-items:center; }
+.empty-state{ text-align:center; padding:72px 20px; color:var(--text-muted); }
+.empty-state .icon{ font-size:38px; margin-bottom:14px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:860px){
+  .hero{ grid-template-columns:1fr; padding:50px 20px; gap:48px; }
+  .hero h1{ font-size:38px; }
+  .certificate{ transform:rotate(0); max-width:340px; }
+  .stats-strip{ grid-template-columns:1fr; }
+  .stat-cell{ border-right:none; border-bottom:1px solid var(--border); }
+  .process-row{ grid-template-columns:1fr; }
+  .process-cell{ border-right:none; border-bottom:1px solid var(--border-strong); }
+  .process-cell:last-child{ border-bottom:none; }
+  .dash-layout{ grid-template-columns:1fr; }
+  .sidebar{
+    display:flex; overflow-x:auto; border-right:none;
+    border-bottom:1px solid var(--border); padding:10px; gap:4px;
+  }
+  .sidebar .group-label{ display:none; }
+  .sidebar a, .sidebar button{ white-space:nowrap; margin-bottom:0; }
+  .map-view{ grid-template-columns:1fr; }
+  .approval-card{ grid-template-columns:1fr; }
+  .approval-card img{ width:100%; height:180px; }
+  .detail-grid{ grid-template-columns:1fr; }
+  .nav{ padding:12px 18px; }
+  .nav-links{ gap:12px; }
+  .page{ padding:30px 18px; }
+  .card:hover{ transform:none; box-shadow:none; }
+  .trust-bar{ gap:16px; padding:16px 20px; }
+  .trust-item{ font-size:10px; }
+  .featured-section{ padding:40px 18px; }
+}
+
+@media(max-width:600px){
+  .footer-inner{ grid-template-columns:1fr; }
 }
 </style>
 
@@ -393,13 +762,32 @@ tr:hover td{background:var(--paper-deep);}
 // ============================================================
 
 // ---------- Tiny localStorage "database" ----------
-const DB_KEY = "veriestate_db_v1";
-const SESSION_KEY = "veriestate_session_v1";
+// Bump version to force a clean reseed — clears any stale password hashes
+const DB_KEY = "veriestate_db_v4";
+const SESSION_KEY = "veriestate_session_v4";
+
+// Clear out any old version keys on load
+["veriestate_db_v1","veriestate_db_v2","veriestate_db_v3","veriestate_session_v1","veriestate_session_v2","veriestate_session_v3"].forEach(k => localStorage.removeItem(k));
 
 function loadDB() {
   const raw = localStorage.getItem(DB_KEY);
-  if (raw) return JSON.parse(raw);
-  return seedDB();
+  let db = raw ? JSON.parse(raw) : seedDB();
+  if (!db.blog_posts) db.blog_posts = [];
+  if (!db.nextBlogId) db.nextBlogId = 3;
+  if (!db.requests) db.requests = [];
+  if (!db.notifications) db.notifications = [];
+  // Safety net: ensure the seed admin account always exists with correct credentials,
+  // in case it was edited/deleted/deactivated by mistake or corrupted by an older version.
+  let admin = db.users.find(u => u.email === "admin@veriestate.com");
+  if (!admin) {
+    db.users.unshift({ id: 1, email: "admin@veriestate.com", password_hash: hashPassword("admin123"), full_name: "Admin User", role: "admin", is_active: 1, is_staff: 1, date_joined: nowStr() });
+  } else {
+    admin.password_hash = hashPassword("admin123");
+    admin.role = "admin";
+    admin.is_active = 1;
+  }
+  saveDB(db);
+  return db;
 }
 function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
@@ -416,20 +804,30 @@ function hashPassword(pw) {
 
 function seedDB() {
   const db = {
-    nextUserId: 4, nextPropId: 5, nextReqId: 1,
+    nextUserId: 5, nextPropId: 9, nextReqId: 1, nextBlogId: 4,
     users: [
       { id: 1, email: "admin@veriestate.com", password_hash: hashPassword("admin123"), full_name: "Admin User", role: "admin", is_active: 1, is_staff: 1, date_joined: nowStr() },
       { id: 2, email: "owner@veriestate.com", password_hash: hashPassword("owner123"), full_name: "Chinwe Okafor", role: "owner", is_active: 1, is_staff: 0, date_joined: nowStr() },
       { id: 3, email: "seeker@veriestate.com", password_hash: hashPassword("seeker123"), full_name: "Tunde Bakare", role: "seeker", is_active: 1, is_staff: 0, date_joined: nowStr() },
+      { id: 4, email: "owner2@veriestate.com", password_hash: hashPassword("owner123"), full_name: "Emeka Eze", role: "owner", is_active: 1, is_staff: 0, date_joined: nowStr() },
     ],
     properties: [
-      { id: 1, owner_id: 2, title: "3-Bedroom Flat in Lekki Phase 1", description: "Spacious modern flat with 24/7 power, close to the beach.", price: 45000000, address: "Lekki Phase 1, Lagos", latitude: 6.4474, longitude: 3.4734, property_type: "apartment", status: "approved", photos: ["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
-      { id: 2, owner_id: 2, title: "Self-Contained Studio, Yaba", description: "Cozy studio apartment near Yabatech, ideal for students.", price: 3500000, address: "Yaba, Lagos", latitude: 6.5095, longitude: 3.3711, property_type: "studio", status: "approved", photos: ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
-      { id: 3, owner_id: 2, title: "4-Bedroom Duplex, Ikoyi", description: "Luxury duplex with BQ, swimming pool and gated estate.", price: 180000000, address: "Ikoyi, Lagos", latitude: 6.4541, longitude: 3.4316, property_type: "duplex", status: "pending", photos: ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
-      { id: 4, owner_id: 2, title: "2-Bedroom Bungalow, Ajah", description: "Newly built bungalow in a serene estate.", price: 28000000, address: "Ajah, Lagos", latitude: 6.4698, longitude: 3.5852, property_type: "bungalow", status: "approved", photos: ["https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 1, owner_id: 2, title: "3-Bedroom Flat, Lekki Phase 1", description: "Spacious modern flat with 24/7 power supply, excellent road access, close to the beach. Fully tiled, fitted kitchen, ample parking.", price: 45000000, address: "Lekki Phase 1, Lagos State", latitude: 6.4474, longitude: 3.4734, property_type: "apartment", status: "approved", photos: ["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 2, owner_id: 2, title: "500 sqm Bare Land, Abuja — Gwarinpa", description: "Dry, fully surveyed residential plot in Gwarinpa Estate. C of O available. Ideal for development. No encumbrances.", price: 38000000, address: "Gwarinpa, FCT Abuja", latitude: 9.1209, longitude: 7.4306, property_type: "land", status: "approved", photos: ["https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 3, owner_id: 2, title: "4-Bedroom Duplex, Ikoyi", description: "Luxury duplex with BQ, swimming pool and gated estate. Concierge service, 24/7 security.", price: 180000000, address: "Ikoyi, Lagos State", latitude: 6.4541, longitude: 3.4316, property_type: "duplex", status: "pending", photos: ["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 4, owner_id: 4, title: "2-Bedroom Bungalow, Enugu GRA", description: "Newly built bungalow in a quiet GRA neighbourhood. Borehole, prepaid meter, tiled throughout.", price: 28000000, address: "GRA, Enugu State", latitude: 6.4478, longitude: 7.5061, property_type: "bungalow", status: "approved", photos: ["https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 5, owner_id: 4, title: "1,000 sqm Corner Piece, Port Harcourt", description: "Prime corner plot on a tarred road in Trans-Amadi industrial layout. Survey plan available. Suitable for commercial or mixed use.", price: 55000000, address: "Trans-Amadi, Port Harcourt, Rivers State", latitude: 4.8156, longitude: 7.0498, property_type: "land", status: "approved", photos: ["https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 6, owner_id: 2, title: "Self-Contained Studio, Yaba", description: "Compact studio apartment near Yabatech. Ideal for students or young professionals. Bills inclusive.", price: 3500000, address: "Yaba, Lagos State", latitude: 6.5095, longitude: 3.3711, property_type: "studio", status: "approved", photos: ["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 7, owner_id: 4, title: "5-Bedroom Mansion, Asokoro, Abuja", description: "Executive mansion in one of Abuja's most prestigious districts. Home theatre, gym, swimming pool, staff quarters. Governor's Certificate of Occupancy.", price: 650000000, address: "Asokoro, FCT Abuja", latitude: 9.0483, longitude: 7.5272, property_type: "mansion", status: "approved", photos: ["https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
+      { id: 8, owner_id: 2, title: "Commercial Land, Kano — Bompai Road", description: "2 plots of commercial land on a high-traffic road in Bompai industrial area. Good for warehouse, factory or showroom. Survey document ready.", price: 62000000, address: "Bompai Road, Kano State", latitude: 12.0022, longitude: 8.5920, property_type: "land", status: "pending", photos: ["https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800"], proof_url: "", admin_note: null, created_at: nowStr(), updated_at: nowStr() },
     ],
     requests: [],
-    notifications: []
+    notifications: [],
+    blog_posts: [
+      { id: 1, author_id: 1, title: "Understanding the Land Use Act: What Every Property Buyer Should Know", slug: "understanding-land-use-act", content: "The Land Use Act of 1978 vests all land in Nigeria in the state governors, meaning you cannot truly 'own' land outright — you hold a Right of Occupancy. This guide breaks down what that means practically for buyers, sellers, and developers. A Certificate of Occupancy (C of O) is the strongest title document available and is issued by state governments. Always verify the title of any land before purchase, and engage a licensed surveyor and lawyer.", excerpt: "A plain-English guide to Nigeria's Land Use Act and what it means for your property purchase.", status: "published", created_at: nowStr(), updated_at: nowStr() },
+      { id: 2, author_id: 1, title: "Rental Laws in Nigeria: Rights and Duties of Landlords and Tenants", slug: "rental-laws-guide", content: "Nigerian tenancy law is primarily governed by state legislation. In Lagos, the Tenancy Law 2011 provides important protections for tenants — including limits on advance rent (maximum one year) and a formal notice process before eviction. Landlords must provide habitable conditions and cannot disconnect utilities as a coercion tactic. This article covers the key provisions every landlord and tenant should know.", excerpt: "Essential information on tenancy law, eviction rights, and rent disputes across Nigerian states.", status: "published", created_at: nowStr(), updated_at: nowStr() },
+      { id: 3, author_id: 1, title: "Buying Land in Nigeria: 7 Checks Before You Pay", slug: "buying-land-checklist", content: "Land fraud is one of the most common property crimes in Nigeria. Before paying for any plot: (1) Verify title documents at the relevant Land Registry. (2) Engage a licensed surveyor to confirm boundaries and check for encroachments. (3) Conduct a search at the Corporate Affairs Commission if buying from a company. (4) Inspect the land physically and check for government acquisition notices. (5) Ensure the seller's identity matches the title documents. (6) Use a lawyer to prepare the deed of assignment. (7) Apply for Governor's Consent after purchase.", excerpt: "A practical 7-step checklist to protect yourself when purchasing land anywhere in Nigeria.", status: "published", created_at: nowStr(), updated_at: nowStr() },
+    ]
   };
   saveDB(db);
   return db;
@@ -554,9 +952,10 @@ async function api(path, opts = {}) {
   }
   if (route.match(/^\/properties\/\d+\/sold$/) && method === "PATCH") {
     if (!sess) err(401, "Not authenticated");
+    if (sess.role !== "admin") err(403, "Only admins can mark a property as sold");
     const pid = parseInt(route.split("/")[2]);
     const p = db.properties.find(p => p.id === pid);
-    if (!p || (sess.role !== "admin" && p.owner_id !== sess.id)) err(403, "Forbidden");
+    if (!p) err(404, "Not found");
     p.status = "sold"; p.updated_at = nowStr();
     saveDB(db);
     return dictProperty(p, db);
@@ -566,6 +965,10 @@ async function api(path, opts = {}) {
   if (route === "/admin/approvals" && method === "GET") {
     if (!sess || sess.role !== "admin") err(403, "Forbidden");
     return { results: db.properties.filter(p => p.status === "pending").sort((a,b)=>a.id-b.id).map(p => dictProperty(p, db)) };
+  }
+  if (route === "/admin/listings" && method === "GET") {
+    if (!sess || sess.role !== "admin") err(403, "Forbidden");
+    return { results: db.properties.slice().sort((a,b)=>b.id-a.id).map(p => dictProperty(p, db)) };
   }
   if (route === "/admin/users" && method === "GET") {
     if (!sess || sess.role !== "admin") err(403, "Forbidden");
@@ -640,22 +1043,115 @@ async function api(path, opts = {}) {
     return { detail: "Updated" };
   }
 
+  // ---- BLOG ----
+  if (route === "/blog" && method === "GET") {
+    const results = db.blog_posts.filter(p => p.status === "published").sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    return { results };
+  }
+  if (route.startsWith("/blog/") && method === "GET" && route.split("/").length === 3) {
+    const slug = route.split("/")[2];
+    const post = db.blog_posts.find(p => p.slug === slug);
+    if (!post) err(404, "Post not found");
+    return post;
+  }
+  if (route === "/admin/blog" && method === "GET") {
+    if (!sess || sess.role !== "admin") err(403, "Forbidden");
+    const results = db.blog_posts.slice().sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+    return { results };
+  }
+  if (route === "/admin/blog" && method === "POST") {
+    if (!sess || sess.role !== "admin") err(403, "Forbidden");
+    const title = (body.title || "").trim();
+    const content = (body.content || "").trim();
+    const excerpt = (body.excerpt || "").trim();
+    if (!title || !content) err(400, "Title and content required");
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const post = {
+      id: db.nextBlogId++,
+      author_id: sess.id,
+      title,
+      slug,
+      content,
+      excerpt,
+      status: "published",
+      created_at: nowStr(),
+      updated_at: nowStr()
+    };
+    db.blog_posts.push(post);
+    saveDB(db);
+    return post;
+  }
+  if (route.match(/^\/admin\/blog\/\d+$/) && method === "PATCH") {
+    if (!sess || sess.role !== "admin") err(403, "Forbidden");
+    const id = parseInt(route.split("/")[3]);
+    const post = db.blog_posts.find(p => p.id === id);
+    if (!post) err(404, "Not found");
+    if (body.title) {
+      post.title = body.title;
+      post.slug = body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+    if (body.content) post.content = body.content;
+    if (body.excerpt) post.excerpt = body.excerpt;
+    if (body.status) post.status = body.status;
+    post.updated_at = nowStr();
+    saveDB(db);
+    return post;
+  }
+  if (route.match(/^\/admin\/blog\/\d+$/) && method === "DELETE") {
+    if (!sess || sess.role !== "admin") err(403, "Forbidden");
+    const id = parseInt(route.split("/")[3]);
+    const idx = db.blog_posts.findIndex(p => p.id === id);
+    if (idx === -1) err(404, "Not found");
+    db.blog_posts.splice(idx, 1);
+    saveDB(db);
+    return { detail: "Deleted" };
+  }
+
   err(404, "Not found");
 }
 
-let STATE = { user: null, route: (window.location.hash || "#/").slice(1) || "/" };
+function normalizePath(path) {
+  if (!path) return "/";
+  path = String(path).trim();
+  if (path.startsWith("#")) path = path.slice(1);
+  if (!path.startsWith("/")) path = "/" + path;
+  return path === "" ? "/" : path;
+}
+
+let STATE = { user: null, route: normalizePath(window.location.hash || "#/ ") };
+
+// ---- Dark mode (persisted) ----
+(function initTheme() {
+  const saved = localStorage.getItem("veriestate_theme");
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  if (saved === "dark" || (!saved && prefersDark)) {
+    document.documentElement.classList.add("dark");
+  }
+})();
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.classList.toggle("dark");
+  localStorage.setItem("veriestate_theme", isDark ? "dark" : "light");
+  const icon = document.getElementById("theme-icon");
+  if (icon) icon.textContent = isDark ? "☀" : "◑";
+}
 
 function fmtPrice(n) {
   return "₦" + Number(n).toLocaleString("en-NG");
 }
 
 function navigate(path) {
-  window.location.hash = "#" + path;
-  STATE.route = path;
-  render();
+  const normalized = normalizePath(path);
+  if (window.location.hash !== "#" + normalized) {
+    window.location.hash = "#" + normalized;
+  } else {
+    STATE.route = normalized;
+    render();
+  }
 }
 window.onhashchange = () => {
-  STATE.route = (window.location.hash || "#/").slice(1) || "/";
+  STATE.route = normalizePath(window.location.hash || "#/ ");
   render();
 };
 
@@ -673,6 +1169,18 @@ async function bootstrap() {
   STATE.user = sess ? { id: sess.id, email: sess.email, role: sess.role, full_name: sess.full_name } : null;
   if (!window.location.hash) window.location.hash = "#/";
   STATE.route = (window.location.hash || "#/").slice(1) || "/";
+  
+  // nav scroll effect
+  window.addEventListener("scroll", () => {
+    const nav = document.querySelector(".nav");
+    if (nav) nav.classList.toggle("scrolled", window.scrollY > 10);
+  }, { passive: true });
+
+  // close slide menu on Escape
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenu();
+  });
+
   render();
 }
 
@@ -680,6 +1188,31 @@ async function logout() {
   await api("/auth/logout", { method: "POST" });
   STATE.user = null;
   navigate("/");
+}
+
+function toggleMenu() {
+  const panel = document.getElementById("slide-panel");
+  const overlay = document.getElementById("menu-overlay");
+  const btn = document.getElementById("hamburger-btn");
+  if (!panel) return;
+  const isOpen = panel.classList.contains("open");
+  if (isOpen) closeMenu();
+  else {
+    panel.classList.add("open");
+    overlay.classList.add("open");
+    btn.classList.add("open");
+    document.body.classList.add("menu-locked");
+  }
+}
+function closeMenu() {
+  const panel = document.getElementById("slide-panel");
+  const overlay = document.getElementById("menu-overlay");
+  const btn = document.getElementById("hamburger-btn");
+  if (!panel) return;
+  panel.classList.remove("open");
+  overlay.classList.remove("open");
+  if (btn) btn.classList.remove("open");
+  document.body.classList.remove("menu-locked");
 }
 // ============================================================
 // Layout shell
@@ -689,36 +1222,96 @@ function shell(content) {
   let links = "";
   if (!u) {
     links = `
-      <a href="/login" data-link>Log in</a>
-      <a href="/register" data-link><button class="btn btn-primary btn-sm">Get started</button></a>`;
+      <a href="#/login" data-link>Log in</a>
+      <a href="#/register" data-link class="btn btn-primary btn-sm">Get started</a>`;
   } else if (u.role === "admin") {
     links = `
-      <a href="/admin" data-link class="${STATE.route.startsWith('/admin')?'active':''}">Admin</a>
-      <span class="mono" style="font-size:12px;color:var(--muted)">${u.full_name}</span>
+      <a href="#/admin" data-link class="${STATE.route.startsWith('/admin')?'active':''}">Admin</a>
+      <span class="mono" style="font-size:12px;color:var(--text-secondary)">${u.full_name}</span>
       <button onclick="logout()">Log out</button>`;
   } else if (u.role === "owner") {
     links = `
-      <a href="/dashboard/owner" data-link class="${STATE.route.startsWith('/dashboard/owner')?'active':''}">My listings</a>
-      <a href="/dashboard/owner/new" data-link class="${STATE.route==='/dashboard/owner/new'?'active':''}">Upload property</a>
-      <span class="mono" style="font-size:12px;color:var(--muted)">${u.full_name}</span>
+      <a href="#/dashboard/owner" data-link class="${STATE.route.startsWith('/dashboard/owner')?'active':''}">My listings</a>
+      <a href="#/dashboard/owner/new" data-link class="${STATE.route==='/dashboard/owner/new'?'active':''}">Upload property</a>
+      <span class="mono" style="font-size:12px;color:var(--text-secondary)">${u.full_name}</span>
       <button onclick="logout()">Log out</button>`;
   } else {
     links = `
-      <a href="/map" data-link class="${STATE.route.startsWith('/map')?'active':''}">Browse map</a>
-      <a href="/dashboard/seeker/requests" data-link class="${STATE.route.includes('requests')?'active':''}">My requests</a>
-      <span class="mono" style="font-size:12px;color:var(--muted)">${u.full_name}</span>
+      <a href="#/map" data-link class="${STATE.route.startsWith('/map')?'active':''}">Browse properties</a>
+      <a href="#/dashboard/seeker/requests" data-link class="${STATE.route.includes('requests')?'active':''}">My requests</a>
+      <span class="mono" style="font-size:12px;color:var(--text-secondary)">${u.full_name}</span>
       <button onclick="logout()">Log out</button>`;
   }
 
   return `
   <div class="nav">
     <div class="nav-left">
-      <a href="/" data-link class="logo"><span class="seal">VE</span> VeriEstate</a>
+      <a href="#/" data-link class="logo"><span class="seal">VE</span> VeriEstate</a>
     </div>
-    <div class="nav-links">${links}</div>
+    <div class="nav-links">
+      ${links}
+      <button class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark / light mode">
+        <span id="theme-icon">${document.documentElement.classList.contains('dark') ? '☀' : '◑'}</span>
+      </button>
+      <button class="hamburger-btn" id="hamburger-btn" onclick="toggleMenu()" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="menu-overlay" id="menu-overlay" onclick="closeMenu()"></div>
+  <div class="slide-panel" id="slide-panel">
+    <div class="slide-panel-head">
+      <span class="logo"><span class="seal">VE</span> VeriEstate</span>
+      <button class="slide-panel-close" onclick="closeMenu()" aria-label="Close menu">&#10005;</button>
+    </div>
+    <nav class="slide-panel-nav">
+      <a href="#/about" data-link onclick="closeMenu()">About <span class="arrow">&rarr;</span></a>
+      <a href="#/blog" data-link onclick="closeMenu()">Blog <span class="arrow">&rarr;</span></a>
+      <a href="#/contact" data-link onclick="closeMenu()">Contact <span class="arrow">&rarr;</span></a>
+      <a href="#/map" data-link onclick="closeMenu()">Browse properties <span class="arrow">&rarr;</span></a>
+    </nav>
+    <div class="slide-panel-foot">
+      <span>VeriEstate &middot; Verified Nigerian property marketplace</span>
+      <span>support@veriestate.com</span>
+    </div>
   </div>
   ${content}
-  <div class="footer">VeriEstate &mdash; Verified listings, mediated by admins, built for Lagos &amp; beyond.</div>
+  <div class="trust-bar">
+    <div class="trust-item"><div class="trust-dot"></div>Admin-verified listings only</div>
+    <div class="trust-item"><div class="trust-dot"></div>Mediated inspections</div>
+    <div class="trust-item"><div class="trust-dot"></div>No fake listings</div>
+    <div class="trust-item"><div class="trust-dot"></div>Nationwide — apartments, land &amp; more</div>
+  </div>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="logo"><span class="seal">VE</span> VeriEstate</div>
+        <p>Nigeria's trusted property marketplace. Every listing — apartment, land, duplex or commercial plot — is admin-verified before it goes live. No scams, no guesswork.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="#/" data-link>Home</a>
+        <a href="#/map" data-link>Browse properties</a>
+        <a href="#/blog" data-link>Blog</a>
+        <a href="#/register" data-link>Get started</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="#/login" data-link>Log in</a>
+        <a href="#/register" data-link>Register as seeker</a>
+        <a href="#/register" data-link>List a property</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#/about" data-link>About us</a>
+        <a href="#/contact" data-link>Contact</a>
+        <a href="#/blog" data-link>Property law guides</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 VeriEstate &mdash; Verified listings across Nigeria. Apartments, land, duplexes and commercial plots, mediated by admins.
+    </div>
+  </footer>
   `;
 }
 
@@ -730,12 +1323,12 @@ function pageHome() {
   return `
   <div class="hero">
     <div>
-      <div class="hero-eyebrow">Lagos &middot; Verified Marketplace</div>
+      <div class="hero-eyebrow">Nigeria &middot; Verified Property Marketplace</div>
       <h1>Every listing here<br>has been <span class="accent">checked</span>,<br>not just posted.</h1>
-      <p>VeriEstate connects property seekers with owners through an admin-mediated verification process. No fake listings. No guesswork. Just verified properties and mediated inspections.</p>
+      <p>VeriEstate connects property seekers with owners across Nigeria through an admin-mediated verification process. Apartments, land, duplexes, commercial plots — every listing is human-reviewed before it goes live. No fake listings. No guesswork.</p>
       <div class="hero-cta">
-        <a href="/map" data-link><button class="btn btn-primary">Browse verified properties</button></a>
-        <a href="/register" data-link><button class="btn btn-outline">List your property</button></a>
+        <a href="#/map" data-link class="btn btn-primary">Browse verified properties</a>
+        <a href="#/register" data-link class="btn btn-outline">List your property</a>
       </div>
     </div>
     <div class="certificate">
@@ -743,10 +1336,10 @@ function pageHome() {
         <span class="cert-eyebrow">Certificate of Listing</span>
         <span class="cert-id">No. VE-2026-0114</span>
       </div>
-      <img class="cert-photo" src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800" alt="">
-      <div class="cert-title">3-Bedroom Flat, Lekki Phase 1</div>
-      <div class="cert-meta">Lekki Phase 1, Lagos &middot; Apartment</div>
-      <div class="cert-price">${fmtPrice(45000000)}</div>
+      <img class="cert-photo" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800" alt="">
+      <div class="cert-title">500 sqm Bare Land, Gwarinpa</div>
+      <div class="cert-meta">Gwarinpa, FCT Abuja &middot; Land</div>
+      <div class="cert-price">${fmtPrice(38000000)}</div>
       <div class="cert-perf">
         <span>Reviewed by Admin</span>
         <span>01 Jun 2026</span>
@@ -758,28 +1351,40 @@ function pageHome() {
     </div>
   </div>
   <div class="stats-strip" id="home-stats">
-    <div class="stat-cell"><div class="num">—</div><div class="label">Verified listings</div></div>
-    <div class="stat-cell"><div class="num">—</div><div class="label">Inspection requests mediated</div></div>
-    <div class="stat-cell"><div class="num">—</div><div class="label">Registered users</div></div>
+    <div class="stat-cell"><div class="num" id="stat-listings">—</div><div class="label">Verified listings live</div></div>
+    <div class="stat-cell"><div class="num">100%</div><div class="label">Admin-reviewed before listing</div></div>
+    <div class="stat-cell"><div class="num">0</div><div class="label">Fake listings, ever</div></div>
   </div>
-  <div class="page">
+  <div style="border-bottom:1px solid var(--border);padding:16px 32px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);letter-spacing:.02em">
+    Live in <strong style="color:var(--text-primary)">Lagos</strong> &middot; <strong style="color:var(--text-primary)">Abuja (FCT)</strong> &middot; <strong style="color:var(--text-primary)">Port Harcourt</strong> &middot; <strong style="color:var(--text-primary)">Kano</strong> &middot; <strong style="color:var(--text-primary)">Enugu</strong> &middot; expanding nationwide
+  </div>
+  <div class="featured-section" id="featured-props">
+    <div class="section-header">
+      <h2>Featured properties</h2>
+      <a href="#/map" data-link>View all verified listings &rarr;</a>
+    </div>
+    <div class="grid" id="featured-grid">
+      <div class="empty-state" style="padding:40px 0"><div class="icon" style="font-size:28px">&#8987;</div>Loading properties…</div>
+    </div>
+  </div>
+  <div class="page" style="padding-top:0">
     <h2>How it works</h2>
     <p class="page-sub">Three roles, one trusted process</p>
     <div class="process-row">
       <div class="process-cell">
         <div class="process-num">01 &mdash; Owner</div>
         <h3>Submit your listing</h3>
-        <p>Upload photos, location, price and a legal proof document for admin review.</p>
+        <p>Upload photos, location, price and a legal proof document for admin review. It takes less than 5 minutes.</p>
       </div>
       <div class="process-cell">
         <div class="process-num">02 &mdash; Admin</div>
         <h3>Verification review</h3>
-        <p>Our admins review proof of ownership and photo quality before anything goes live.</p>
+        <p>Our admins review proof of ownership and photo quality before anything goes live. Usually within 24 hours.</p>
       </div>
       <div class="process-cell">
         <div class="process-num">03 &mdash; Seeker</div>
         <h3>Browse &amp; request inspection</h3>
-        <p>Only verified properties appear on the map. Request a mediated inspection in one click.</p>
+        <p>Only verified properties appear on the marketplace. Request a mediated inspection in one click, no middlemen.</p>
       </div>
     </div>
   </div>
@@ -789,8 +1394,346 @@ function pageHome() {
 async function loadHomeStats() {
   try {
     const props = await api("/properties/approved");
-    document.querySelectorAll("#home-stats .num")[0].textContent = props.results.length;
+    const statEl = document.getElementById("stat-listings");
+    if (statEl) statEl.textContent = props.results.length;
+
+    // render featured property cards
+    const grid = document.getElementById("featured-grid");
+    if (grid && props.results.length > 0) {
+      const featured = props.results.slice(0, 3);
+      grid.innerHTML = featured.map(p => `
+        <div class="card" onclick="navigate('/properties/${p.id}')" style="cursor:pointer">
+          <div class="card-img-wrap">
+            <img class="card-img" src="${(p.photos&&p.photos[0])||''}" onerror="this.style.background='var(--bg-deep)'" alt="${p.title}">
+            <div class="card-stamp"><div class="check">&#10003;</div><div class="word">Verified</div></div>
+          </div>
+          <div class="card-body">
+            <span class="badge badge-approved">Verified</span>
+            <div class="card-title">${p.title}</div>
+            <div class="card-price">${fmtPrice(p.price)}</div>
+            <div class="card-loc">&#128205; ${p.address||''}</div>
+            <div class="card-foot"><span>${p.property_type}</span><span>View details &rarr;</span></div>
+          </div>
+        </div>
+      `).join("");
+    } else if (grid) {
+      grid.innerHTML = `<div class="empty-state" style="padding:40px 0"><div class="icon">&#127968;</div>No verified listings yet.</div>`;
+    }
   } catch(e) {}
+}
+
+function pageAbout() {
+  return `
+  <div class="page">
+    <div style="max-width:760px">
+      <div class="hero-eyebrow" style="margin-bottom:16px">Our story</div>
+      <h2 style="font-size:clamp(28px,4vw,44px);line-height:1.1;margin-bottom:20px">Building trust in<br>Nigerian real estate, <span style="font-style:italic;color:var(--accent)">one verification at a time.</span></h2>
+      <p style="font-size:17px;color:var(--text-secondary);line-height:1.7;margin-bottom:48px;max-width:600px">
+        VeriEstate was founded to eliminate the scams, fake listings, and wasted time that plague property transactions across Nigeria — from Lagos and Abuja to Port Harcourt, Kano, Enugu and beyond. We built a single, mediated marketplace where every listing, residential or land, is human-reviewed before it goes live.
+      </p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;border:1px solid var(--text-primary);margin-bottom:48px;background:var(--text-primary)">
+      <div style="background:var(--surface);padding:32px">
+        <div class="process-num" style="margin-bottom:10px">The problem</div>
+        <h3 style="font-size:20px;margin-bottom:12px">Property risk is nationwide</h3>
+        <p style="color:var(--text-secondary);font-size:14px;line-height:1.7">Property seekers across Nigerian cities encounter fake listings, misrepresented locations, double-sold land, and fraudulent agents. Owners struggle to find serious, qualified buyers and tenants. Transactions fall apart. Trust erodes — whether it's a flat in Lekki or a plot in Kano.</p>
+      </div>
+      <div style="background:var(--surface);padding:32px">
+        <div class="process-num" style="margin-bottom:10px">Our solution</div>
+        <h3 style="font-size:20px;margin-bottom:12px">A verified, mediated marketplace</h3>
+        <p style="color:var(--text-secondary);font-size:14px;line-height:1.7">Every listing on VeriEstate is reviewed by a human admin before going live. For buildings, we check ownership documents and photos. For land, we check survey plans and title documents. Inspections are mediated — no direct owner-seeker contact until both sides are verified.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:22px;margin-bottom:24px">What we verify</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;border:1px solid var(--text-primary);background:var(--text-primary);margin-bottom:48px">
+      ${[
+        ['Buildings & units','Apartments, duplexes, bungalows, studios and mansions — ownership documents and photos confirmed before listing.'],
+        ['Land & plots','Survey plans, Certificate of Occupancy (C of O) or equivalent title documents checked for every parcel of land.'],
+        ['Owner identity','Every owner account is verified before a listing can be submitted for admin review.'],
+        ['Inspection requests','Seekers request inspections through VeriEstate — admins mediate the first contact, every time.'],
+      ].map(([title, desc]) => `
+        <div style="background:var(--surface);padding:24px">
+          <div class="cert-eyebrow" style="margin-bottom:10px">${title}</div>
+          <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.65">${desc}</p>
+        </div>
+      `).join("")}
+    </div>
+
+    <h3 style="font-size:22px;margin-bottom:24px">Our values</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;border:1px solid var(--text-primary);background:var(--text-primary);margin-bottom:48px">
+      ${[
+        ['Verification','No listing goes live without a human review. No exceptions.'],
+        ['Transparency','Both owners and seekers can see the status of every listing and inspection.'],
+        ['Fairness','Mediated transactions protect both parties equally.'],
+        ['Trust','Earned through consistency, not promises.'],
+      ].map(([title, desc]) => `
+        <div style="background:var(--surface);padding:24px">
+          <div class="cert-eyebrow" style="margin-bottom:10px">${title}</div>
+          <p style="font-size:13.5px;color:var(--text-secondary);line-height:1.65">${desc}</p>
+        </div>
+      `).join("")}
+    </div>
+
+    <div style="background:var(--text-primary);color:var(--bg);padding:36px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+      <div>
+        <div class="mono" style="font-size:12px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px">Ready to get started?</div>
+        <h3 style="font-size:24px;font-family:var(--font-serif)">Find or list your property today.</h3>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="#/map" data-link class="btn btn-clay">Browse verified listings</a>
+        <a href="#/register" data-link class="btn btn-outline" style="border-color:var(--bg);color:var(--bg)">List a property</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pageContact() {
+  return `
+  <div class="page">
+    <div style="max-width:760px">
+      <div class="hero-eyebrow" style="margin-bottom:14px">Get in touch</div>
+      <h2 style="font-size:clamp(26px,3.5vw,38px);margin-bottom:10px">We're here to help.</h2>
+      <p class="page-sub" style="margin-bottom:40px">Whether you have questions about a listing, need help with your account, or want to report a problem — reach out.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:40px;max-width:900px">
+      <div>
+        <h3 style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:20px;font-family:var(--font-mono);color:var(--text-secondary)">Contact details</h3>
+        ${[
+          ['Email support','support@veriestate.com','Response time: 24–48 hours'],
+          ['Phone','(+234) 701 234 5678','Monday – Friday, 9 AM – 6 PM WAT'],
+          ['Head office','3 Admiralty Way, Lekki Phase 1, Lagos','Walk-ins by appointment only'],
+          ['Coverage','Lagos, Abuja, Port Harcourt, Kano, Enugu & growing','Listings accepted nationwide'],
+        ].map(([label, value, note]) => `
+          <div style="background:var(--surface);border:1px solid var(--text-primary);padding:20px;margin-bottom:12px">
+            <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:6px">${label}</div>
+            <div style="font-weight:600;font-size:15px;margin-bottom:4px">${value}</div>
+            <div style="color:var(--text-secondary);font-size:13px">${note}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div>
+        <h3 style="font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:20px;font-family:var(--font-mono);color:var(--text-secondary)">Send a message</h3>
+        <form id="contact-form" style="background:var(--surface);border:1.5px solid var(--text-primary);padding:28px;box-shadow:6px 8px 0 var(--border-strong)">
+          <div class="field">
+            <label>Full name</label>
+            <input type="text" name="name" required placeholder="Amara Okonkwo">
+          </div>
+          <div class="field">
+            <label>Email address</label>
+            <input type="email" name="email" required placeholder="amara@example.com">
+          </div>
+          <div class="field">
+            <label>Subject</label>
+            <select name="subject">
+              <option>Question about a listing</option>
+              <option>Help with my account</option>
+              <option>Report a problem</option>
+              <option>Partnership enquiry</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Message</label>
+            <textarea name="message" rows="5" required placeholder="Tell us how we can help…"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Send message</button>
+        </form>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function pageBlogList() {
+  const data = await api("/blog");
+  const posts = data.results;
+  return `
+  <div class="page">
+    <div class="hero-eyebrow" style="margin-bottom:14px">Knowledge base</div>
+    <h2 style="font-size:clamp(26px,3.5vw,38px);margin-bottom:8px">Property law &amp; insights</h2>
+    <p class="page-sub" style="margin-bottom:36px">Guides on Nigerian property rights, rental law, and the Lagos real estate market — written for owners and seekers alike.</p>
+    <div style="max-width:800px;display:flex;flex-direction:column;gap:20px">
+      ${posts.length === 0 ? `
+        <div class="empty-state"><div class="icon">📝</div>No blog posts yet. Check back soon!</div>
+      ` : posts.map((p, i) => `
+        <div style="background:var(--surface);border:1px solid var(--text-primary);padding:28px 28px 22px;cursor:pointer;transition:.2s;display:flex;gap:24px;align-items:flex-start"
+          onclick="navigate('/blog/${p.slug}')"
+          onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='6px 8px 0 var(--border-strong)'"
+          onmouseout="this.style.transform='';this.style.boxShadow=''">
+          <div style="font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--border-strong);flex-shrink:0;line-height:1;padding-top:4px">${String(i+1).padStart(2,'0')}</div>
+          <div style="flex:1">
+            <div style="font-family:var(--font-serif);font-size:20px;font-weight:600;margin-bottom:8px;line-height:1.3">${p.title}</div>
+            <p style="color:var(--text-secondary);font-size:14px;margin-bottom:14px;line-height:1.6">${p.excerpt || p.content.substring(0, 160) + '…'}</p>
+            <div style="display:flex;align-items:center;gap:16px">
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">${p.created_at ? p.created_at.split(' ')[0] : 'N/A'}</span>
+              <span style="font-size:13px;font-weight:600;color:var(--accent)">Read article &rarr;</span>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  </div>`;
+}
+
+async function pageBlogDetail(slug) {
+  let post;
+  try {
+    post = await api(`/blog/${slug}`);
+  } catch (e) {
+    return `<div class="page"><div class="empty-state"><div class="icon">&#10060;</div>Blog post not found.</div></div>`;
+  }
+
+  const author = STATE.user && STATE.user.role === 'admin' ? STATE.user.full_name : 'VeriEstate Admin';
+  return `
+  <div class="page">
+    <div style="max-width:800px;margin:0 auto">
+      <a href="#/blog" data-link style="color:var(--accent);font-weight:600;font-size:14px">← Back to blog</a>
+      <h1 style="font-size:32px;font-family:var(--font-serif);margin:20px 0 12px 0">${post.title}</h1>
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);margin-bottom:32px">
+        By ${author} · ${post.created_at ? post.created_at.split(' ')[0] : 'N/A'}
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--text-primary);padding:32px;line-height:1.8;color:var(--text-primary)">
+        ${post.content.split('\n').map(para => para.trim() ? `<p style="margin-bottom:16px">${para}</p>` : '').join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+async function pageAdminBlog() {
+  const data = await api("/admin/blog");
+  const posts = data.results;
+  return `
+  <div class="dash-layout">
+    ${adminSidebar('blog')}
+    <div class="dash-main">
+      <h2>Manage Blog</h2>
+      <p class="page-sub">Create and manage property law articles and insights</p>
+      <a href="/admin/blog/new" data-link class="btn btn-primary" style="margin-bottom:24px">+ New blog post</a>
+      ${posts.length === 0 ? `
+        <div class="empty-state"><div class="icon">📝</div>No blog posts yet.<br><a href="/admin/blog/new" data-link class="btn btn-primary" style="margin-top:14px;display:inline-flex;justify-content:center;">Create your first post</a></div>
+      ` : `
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${posts.map(p => `
+          <div style="background:var(--surface);border:1px solid var(--text-primary);padding:16px;display:flex;justify-content:space-between;align-items:center">
+            <div style="flex:1">
+              <div class="card-title" style="font-size:16px;margin-bottom:4px">${p.title}</div>
+              <div style="font-size:13px;color:var(--text-secondary)">Posted: ${p.created_at ? p.created_at.split(' ')[0] : 'N/A'}</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <a href="/admin/blog/edit/${p.id}" data-link class="btn btn-sm btn-outline">Edit</a>
+              <button class="btn btn-sm btn-danger" onclick="deleteBlogPost(${p.id})">Delete</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>`}
+    </div>
+  </div>`;
+}
+
+function pageAdminBlogForm(postId = null) {
+  const isEdit = postId !== null && postId !== "";
+  const title = isEdit ? "Edit blog post" : "Create new blog post";
+  return `
+  <div class="dash-layout">
+    ${adminSidebar('blog')}
+    <div class="dash-main">
+      <h2>${title}</h2>
+      <p class="page-sub">Write about property laws and real estate insights</p>
+      <div id="blog-error"></div>
+      <form id="blog-form" style="max-width:800px">
+        <div class="field">
+          <label>Post Title *</label>
+          <input type="text" name="title" required placeholder="e.g. Understanding Property Rights in Nigeria" value="">
+        </div>
+        <div class="field">
+          <label>Excerpt</label>
+          <input type="text" name="excerpt" placeholder="Brief summary of the post (optional)" value="">
+        </div>
+        <div class="field">
+          <label>Content *</label>
+          <textarea name="content" rows="12" required placeholder="Write your blog post content here. Use line breaks for paragraphs."></textarea>
+        </div>
+        <input type="hidden" name="post_id" value="${postId || ''}">
+        <div style="display:flex;gap:12px">
+          <button class="btn btn-primary" type="submit">${isEdit ? 'Update Post' : 'Publish Post'}</button>
+          <a href="/admin/blog" data-link class="btn btn-outline" style="display:inline-flex;align-items:center;justify-content:center;">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>`;
+}
+
+async function loadBlogPostForEdit(postId) {
+  const db = loadDB();
+  const post = db.blog_posts.find(p => p.id === parseInt(postId));
+  if (!post) return null;
+  const form = document.getElementById("blog-form");
+  if (form) {
+    form.elements.title.value = post.title;
+    form.elements.excerpt.value = post.excerpt;
+    form.elements.content.value = post.content;
+  }
+}
+
+async function submitBlogPost(form) {
+  const fd = new FormData(form);
+  const postId = fd.get("post_id") || null;
+  const title = (fd.get("title") || "").trim();
+  const excerpt = (fd.get("excerpt") || "").trim();
+  const content = (fd.get("content") || "").trim();
+  
+  // Clear previous errors
+  const errorDiv = document.getElementById("blog-error");
+  if (errorDiv) errorDiv.innerHTML = "";
+  
+  if (!title) {
+    const msg = "Please enter a post title";
+    toast(msg);
+    if (errorDiv) errorDiv.innerHTML = `<div class="error-msg">${msg}</div>`;
+    return;
+  }
+  if (!content) {
+    const msg = "Please enter post content";
+    toast(msg);
+    if (errorDiv) errorDiv.innerHTML = `<div class="error-msg">${msg}</div>`;
+    return;
+  }
+  
+  const body = { title, excerpt, content };
+  
+  try {
+    console.log("Submitting blog post:", { postId, title, excerpt, content: content.substring(0, 50) });
+    
+    if (postId && postId !== "") {
+      console.log(`Updating blog post ${postId}`);
+      await api(`/admin/blog/${postId}`, { method: "PATCH", body });
+      toast("Blog post updated successfully ✓");
+    } else {
+      console.log("Creating new blog post");
+      await api("/admin/blog", { method: "POST", body });
+      toast("Blog post published successfully ✓");
+    }
+    
+    setTimeout(() => navigate("/admin/blog"), 500);
+  } catch (e) {
+    console.error("Blog submission error:", e);
+    const errorMsg = e.detail || "Could not save blog post: " + (e.message || "Unknown error");
+    toast(errorMsg);
+    if (errorDiv) errorDiv.innerHTML = `<div class="error-msg">${errorMsg}</div>`;
+  }
+}
+
+async function deleteBlogPost(id) {
+  if (confirm("Are you sure you want to delete this blog post?")) {
+    try {
+      await api(`/admin/blog/${id}`, { method: "DELETE" });
+      toast("Blog post deleted");
+      render();
+    } catch (e) {
+      toast(e.detail || "Could not delete blog post");
+    }
+  }
 }
 
 function pageLogin(error) {
@@ -801,13 +1744,18 @@ function pageLogin(error) {
       <p class="page-sub">Welcome back to VeriEstate</p>
       ${error ? `<div class="error-msg">${error}</div>` : ""}
       <form id="login-form">
-        <div class="field"><label>Email</label><input type="email" name="email" required value="seeker@veriestate.com"></div>
-        <div class="field"><label>Password</label><input type="password" name="password" required value="seeker123"></div>
+        <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@example.com"></div>
+        <div class="field"><label>Password</label><input type="password" name="password" required placeholder="Your password"></div>
         <button class="btn btn-primary" style="width:100%" type="submit">Log in</button>
       </form>
-      <div class="muted-link">No account? <a href="/register" data-link>Create one</a></div>
+      <div class="muted-link">No account? <a href="#/register" data-link>Create one</a></div>
       <div class="muted-link" style="margin-top:8px">
-        Demo: admin@veriestate.com / admin123 · owner@veriestate.com / owner123 · seeker@veriestate.com / seeker123
+        Demo: admin@veriestate.com / admin123 &middot;<br>
+        owner@veriestate.com / owner123 &middot;<br>
+        seeker@veriestate.com / seeker123
+      </div>
+      <div class="muted-link" style="margin-top:10px">
+        Trouble logging in? <a href="javascript:void(0)" onclick="resetDatabase()" style="color:var(--accent)">Reset demo data</a>
       </div>
     </div>
   </div>`;
@@ -833,7 +1781,7 @@ function pageRegister(error) {
         </div>
         <button class="btn btn-primary" style="width:100%" type="submit">Create account</button>
       </form>
-      <div class="muted-link">Already have an account? <a href="/login" data-link>Log in</a></div>
+      <div class="muted-link">Already have an account? <a href="#/login" data-link>Log in</a></div>
     </div>
   </div>`;
 }
@@ -846,16 +1794,18 @@ async function pageMap() {
   return `
   <div class="page">
     <h2>Browse verified properties</h2>
-    <p class="page-sub">Only admin-approved listings appear here</p>
+    <p class="page-sub">Admin-approved listings across Nigeria — apartments, land, duplexes, and more</p>
     <div class="filters">
-      <input type="text" id="f-location" placeholder="Location (e.g. Lekki)">
+      <input type="text" id="f-location" placeholder="State or city (e.g. Abuja, Kano)">
       <select id="f-type">
         <option value="">All types</option>
         <option value="apartment">Apartment</option>
         <option value="studio">Studio</option>
         <option value="duplex">Duplex</option>
         <option value="bungalow">Bungalow</option>
-        <option value="land">Land</option>
+        <option value="mansion">Mansion</option>
+        <option value="land">Land / Plot</option>
+        <option value="commercial">Commercial</option>
       </select>
       <input type="number" id="f-min" placeholder="Min price (₦)">
       <input type="number" id="f-max" placeholder="Max price (₦)">
@@ -888,11 +1838,11 @@ function renderMap() {
   const list = document.getElementById("map-list");
   if (!canvas || !list) return;
 
-  // normalize lat/lng to canvas positions (Lagos bounding box approx)
+  // normalize lat/lng to canvas positions (Nigeria bounding box: ~4°N–14°N, 2.5°E–14.5°E)
   const lats = mapPropertiesCache.map(p => p.latitude).filter(Boolean);
   const lngs = mapPropertiesCache.map(p => p.longitude).filter(Boolean);
-  const minLat = Math.min(...lats, 6.40), maxLat = Math.max(...lats, 6.55);
-  const minLng = Math.min(...lngs, 3.30), maxLng = Math.max(...lngs, 3.65);
+  const minLat = Math.min(...lats, 4.2), maxLat = Math.max(...lats, 13.9);
+  const minLng = Math.min(...lngs, 2.7), maxLng = Math.max(...lngs, 14.5);
 
   let pins = `<div class="grid-lines"></div>`;
   mapPropertiesCache.forEach((p, i) => {
@@ -910,7 +1860,7 @@ function renderMap() {
 
   list.innerHTML = mapPropertiesCache.map((p, i) => `
     <div class="map-list-item ${activePropId===p.id?'active':''}" onclick="navigate('/properties/${p.id}')">
-      <img src="${(p.photos && p.photos[0]) || ''}" onerror="this.style.background='var(--line)'">
+      <img src="${(p.photos && p.photos[0]) || ''}" onerror="this.style.background='var(--border)'">
       <div>
         <span class="badge badge-approved" style="margin-bottom:4px">#${i+1} Verified</span>
         <div class="card-title" style="font-size:14px">${p.title}</div>
@@ -941,7 +1891,7 @@ async function pagePropertyDetail(id) {
 
   if (!u) {
     actionPanel = `<p class="page-sub">Log in as a seeker to request an inspection.</p>
-      <a href="/login" data-link><button class="btn btn-primary" style="width:100%">Log in to request inspection</button></a>`;
+      <a href="#/login" data-link class="btn btn-primary" style="width:100%;display:inline-flex;justify-content:center;">Log in to request inspection</a>`;
   } else if (u.role === "seeker") {
     actionPanel = `
       <div class="field"><label>Note for the admin (optional)</label>
@@ -954,20 +1904,31 @@ async function pagePropertyDetail(id) {
 
   return `
   <div class="page">
+    <a href="#/map" data-link style="display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;font-size:13px;margin-bottom:24px;font-family:var(--font-mono)">&#8592; Back to all properties</a>
     <div class="detail-grid">
       <div>
         <div class="card-img-wrap" style="margin-bottom:18px">
-          <img class="detail-img" style="margin-bottom:0" src="${photo}" onerror="this.style.background='var(--paper-deep)'">
+          <img class="detail-img" style="margin-bottom:0" src="${photo}" onerror="this.style.background='var(--bg-deep)'" alt="${prop.title}">
           <div class="card-stamp" style="width:72px;height:72px"><div class="check" style="font-size:20px">&#10003;</div><div class="word" style="font-size:8px">Verified</div></div>
         </div>
-        <h2>${prop.title}</h2>
-        <div class="card-price" style="font-size:26px;margin:10px 0">${fmtPrice(prop.price)}</div>
-        <div class="card-loc" style="margin-bottom:18px">&#128205; ${prop.address || 'Location not specified'}</div>
-        <p style="line-height:1.7;color:var(--ink)">${prop.description || 'No description provided.'}</p>
-        <p class="muted-link" style="margin-top:18px;text-align:left">Listed by ${prop.owner_name} &middot; Type: ${prop.property_type}</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span class="badge badge-approved">Verified &amp; live</span>
+          <span style="font-size:12px;font-family:var(--font-mono);color:var(--text-secondary)">${prop.property_type.charAt(0).toUpperCase()+prop.property_type.slice(1)}</span>
+        </div>
+        <h2 style="font-size:28px;margin-bottom:8px">${prop.title}</h2>
+        <div class="card-price" style="font-size:28px;margin:10px 0">${fmtPrice(prop.price)}</div>
+        <div class="card-loc" style="margin-bottom:18px;font-size:15px">&#128205; ${prop.address || 'Location not specified'}</div>
+        <div style="border-top:1px solid var(--border);padding-top:18px">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:10px">About this property</div>
+          <p style="line-height:1.75;color:var(--text-primary);font-size:15px">${prop.description || 'No description provided.'}</p>
+        </div>
+        <div style="margin-top:18px;font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);border-top:1px dashed var(--border-strong);padding-top:14px">
+          Listed by ${prop.owner_name}
+        </div>
       </div>
       <div class="detail-side">
-        <h3 style="margin-bottom:12px">Request a mediated inspection</h3>
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:14px">Request a mediated inspection</div>
+        <h3 style="font-size:20px;margin-bottom:16px">Interested in this property?</h3>
         ${actionPanel}
       </div>
     </div>
@@ -1005,13 +1966,13 @@ async function pageOwnerListings() {
         <div class="stat-card"><div class="num">${statusCounts.sold}</div><div class="label">Sold</div></div>
       </div>
       ${props.length === 0 ? `
-        <div class="empty-state"><div class="icon">&#127970;</div>No listings yet.<br><a href="/dashboard/owner/new" data-link><button class="btn btn-primary" style="margin-top:14px">Upload your first property</button></a></div>
+        <div class="empty-state"><div class="icon">&#127970;</div>No listings yet.<br><a href="#/dashboard/owner/new" data-link class="btn btn-primary" style="margin-top:14px;display:inline-flex;justify-content:center;">Upload your first property</a></div>
       ` : `
       <div class="grid">
         ${props.map(p => `
           <div class="card">
             <div class="card-img-wrap">
-              <img class="card-img" src="${(p.photos&&p.photos[0])||''}" onerror="this.style.background='var(--paper-deep)'">
+              <img class="card-img" src="${(p.photos&&p.photos[0])||''}" onerror="this.style.background='var(--bg-deep)'">
               ${p.status==='approved' ? `<div class="card-stamp"><div class="check">&#10003;</div><div class="word">Verified</div></div>` : ''}
             </div>
             <div class="card-body">
@@ -1020,7 +1981,7 @@ async function pageOwnerListings() {
               <div class="card-price">${fmtPrice(p.price)}</div>
               <div class="card-loc">${p.address||''}</div>
               ${p.status==='rejected' && p.admin_note ? `<div class="error-msg" style="margin:0">Admin note: ${p.admin_note}</div>` : ''}
-              ${p.status==='approved' ? `<button class="btn btn-outline btn-sm" onclick="markSold(${p.id})">Mark as sold</button>` : ''}
+              ${p.status==='sold' ? `<div class="muted-link" style="text-align:left;margin:4px 0 0">Marked sold by admin</div>` : ''}
               <div class="card-foot"><span>${p.property_type}</span><span>${p.created_at ? p.created_at.split(' ')[0] : ''}</span></div>
             </div>
           </div>
@@ -1040,9 +2001,9 @@ function ownerSidebar(active) {
   return `
   <div class="sidebar">
     <div class="group-label">Owner</div>
-    <a href="/dashboard/owner" data-link class="${active==='listings'?'active':''}">My listings</a>
-    <a href="/dashboard/owner/new" data-link class="${active==='new'?'active':''}">Upload property</a>
-    <a href="/dashboard/owner/requests" data-link class="${active==='requests'?'active':''}">Inspection requests</a>
+    <a href="#/dashboard/owner" data-link class="${active==='listings'?'active':''}">My listings</a>
+    <a href="#/dashboard/owner/new" data-link class="${active==='new'?'active':''}">Upload property</a>
+    <a href="#/dashboard/owner/requests" data-link class="${active==='requests'?'active':''}">Inspection requests</a>
   </div>`;
 }
 
@@ -1069,11 +2030,13 @@ function pageOwnerUpload() {
               <option value="studio">Studio</option>
               <option value="duplex">Duplex</option>
               <option value="bungalow">Bungalow</option>
-              <option value="land">Land</option>
+              <option value="mansion">Mansion</option>
+              <option value="land">Land / Plot</option>
+              <option value="commercial">Commercial property</option>
             </select>
           </div>
         </div>
-        <div class="field"><label>Address</label><input type="text" name="address" placeholder="e.g. Lekki Phase 1, Lagos"></div>
+        <div class="field"><label>Address</label><input type="text" name="address" placeholder="e.g. Gwarinpa, FCT Abuja"></div>
         <div class="flex gap-8">
           <div class="field" style="flex:1"><label>Latitude</label><input type="number" step="any" name="latitude" placeholder="6.4474"></div>
           <div class="field" style="flex:1"><label>Longitude</label><input type="number" step="any" name="longitude" placeholder="3.4734"></div>
@@ -1156,8 +2119,8 @@ function seekerSidebar(active) {
   return `
   <div class="sidebar">
     <div class="group-label">Seeker</div>
-    <a href="/map" data-link class="${active==='map'?'active':''}">Browse map</a>
-    <a href="/dashboard/seeker/requests" data-link class="${active==='requests'?'active':''}">My requests</a>
+    <a href="#/map" data-link class="${active==='map'?'active':''}">Browse map</a>
+    <a href="#/dashboard/seeker/requests" data-link class="${active==='requests'?'active':''}">My requests</a>
   </div>`;
 }
 
@@ -1166,11 +2129,24 @@ function adminSidebar(active) {
   return `
   <div class="sidebar">
     <div class="group-label">Admin</div>
-    <a href="/admin" data-link class="${active==='overview'?'active':''}">Overview</a>
-    <a href="/admin/approvals" data-link class="${active==='approvals'?'active':''}">Approval queue</a>
-    <a href="/admin/requests" data-link class="${active==='requests'?'active':''}">Inspection requests</a>
-    <a href="/admin/users" data-link class="${active==='users'?'active':''}">Users</a>
+    <a href="#/admin" data-link class="${active==='overview'?'active':''}">Overview</a>
+    <a href="#/admin/listings" data-link class="${active==='listings'?'active':''}">All listings</a>
+    <a href="#/admin/blog" data-link class="${active==='blog'?'active':''}">Manage blog</a>
+    <a href="#/admin/approvals" data-link class="${active==='approvals'?'active':''}">Approval queue</a>
+    <a href="#/admin/requests" data-link class="${active==='requests'?'active':''}">Inspection requests</a>
+    <a href="#/admin/users" data-link class="${active==='users'?'active':''}">Users</a>
+    <button onclick="resetDatabase()" style="margin-top:auto;color:var(--accent);font-size:12px;text-align:left">Reset DB</button>
   </div>`;
+}
+
+function resetDatabase() {
+  if (!confirm("Reset the database to seed data? All added users, listings and requests will be lost.")) return;
+  localStorage.removeItem(DB_KEY);
+  clearSession();
+  STATE.user = null;
+  seedDB();
+  toast("Database reset to defaults ✓");
+  navigate("/login");
 }
 
 async function pageAdminOverview() {
@@ -1195,12 +2171,44 @@ async function pageAdminOverview() {
         ${stats.by_status.map(s => `
           <div>
             <div class="flex between" style="font-size:13px;margin-bottom:4px"><span>${s.name}</span><span class="mono">${s.value}</span></div>
-            <div style="background:var(--line);border-radius:4px;height:8px;overflow:hidden">
+            <div style="background:var(--border);border-radius:4px;height:8px;overflow:hidden">
               <div style="background:var(--blue);height:100%;width:${(s.value/max*100)}%"></div>
             </div>
           </div>
         `).join("")}
       </div>
+    </div>
+  </div>`;
+}
+
+async function pageAdminListings() {
+  const data = await api("/admin/listings");
+  const props = data.results;
+  return `
+  <div class="dash-layout">
+    ${adminSidebar('listings')}
+    <div class="dash-main">
+      <h2>All listings</h2>
+      <p class="page-sub">Every property on the platform &mdash; ${props.length} total. Admins can mark approved listings as sold.</p>
+      ${props.length===0 ? `<div class="empty-state"><div class="icon">&#127968;</div>No properties yet.</div>` : `
+      <table>
+        <tr><th>Property</th><th>Owner</th><th>Type</th><th>Price</th><th>Status</th><th>Action</th></tr>
+        ${props.map(p => `
+          <tr>
+            <td>
+              <div style="font-weight:600">${p.title}</div>
+              <div style="font-size:12px;color:var(--text-secondary)">${p.address||''}</div>
+            </td>
+            <td style="font-size:13px">${p.owner_name}</td>
+            <td style="font-size:13px;text-transform:capitalize">${p.property_type}</td>
+            <td style="font-family:var(--font-mono);font-size:13px">${fmtPrice(p.price)}</td>
+            <td><span class="badge badge-${p.status}">${p.status}</span></td>
+            <td>
+              ${p.status==='approved' ? `<button class="btn btn-sm btn-outline" onclick="markSold(${p.id})">Mark as sold</button>` : `<span style="font-size:12px;color:var(--text-secondary);font-family:var(--font-mono)">—</span>`}
+            </td>
+          </tr>
+        `).join("")}
+      </table>`}
     </div>
   </div>`;
 }
@@ -1217,15 +2225,15 @@ async function pageAdminApprovals() {
       ${props.length===0 ? `<div class="empty-state"><div class="icon">&#9989;</div>Queue is clear. Nothing pending review.</div>` :
       props.map(p => `
         <div class="approval-card">
-          <img src="${(p.photos&&p.photos[0])||''}" onerror="this.style.background='var(--line)'">
+          <img src="${(p.photos&&p.photos[0])||''}" onerror="this.style.background='var(--border)'">
           <div>
             <span class="badge badge-pending">Pending</span>
             <h3 style="margin:6px 0">${p.title}</h3>
             <div class="card-price">${fmtPrice(p.price)}</div>
             <div class="card-loc" style="margin:4px 0">${p.address||''} · ${p.property_type}</div>
-            <p style="font-size:13px;color:var(--muted);margin-bottom:6px">${p.description||''}</p>
-            <p class="mono" style="font-size:12px;color:var(--muted)">Owner: ${p.owner_name} (${p.owner_email})</p>
-            ${p.proof_url ? `<p class="mono" style="font-size:12px;margin-top:4px"><a href="${p.proof_url}" target="_blank" style="color:var(--blue)">View legal proof document &rarr;</a></p>` : `<p class="mono" style="font-size:12px;color:var(--muted)">No legal proof document attached</p>`}
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">${p.description||''}</p>
+            <p class="mono" style="font-size:12px;color:var(--text-secondary)">Owner: ${p.owner_name} (${p.owner_email})</p>
+            ${p.proof_url ? `<p class="mono" style="font-size:12px;margin-top:4px"><a href="${p.proof_url}" target="_blank" style="color:var(--blue)">View legal proof document &rarr;</a></p>` : `<p class="mono" style="font-size:12px;color:var(--text-secondary)">No legal proof document attached</p>`}
             <div class="approval-actions">
               <textarea id="note-${p.id}" rows="1" placeholder="Note (required for rejection)"></textarea>
               <button class="btn btn-green btn-sm" onclick="approveProperty(${p.id},'approve')">Approve</button>
@@ -1284,46 +2292,82 @@ async function pageAdminRequests() {
 async function pageAdminUsers() {
   const data = await api("/admin/users");
   const users = data.results;
+  const seekers = users.filter(u => u.role === 'seeker');
+  const owners = users.filter(u => u.role === 'owner');
+  const admins = users.filter(u => u.role === 'admin');
+
+  function userRow(u) {
+    const isAdmin = u.role === 'admin';
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:600">${u.full_name}</div>
+          <div style="font-size:12px;color:var(--text-secondary);font-family:var(--font-mono)">${u.email}</div>
+        </td>
+        <td>
+          <span class="badge badge-${u.role==='admin'?'new':u.role==='owner'?'assigned':'approved'}">${u.role}</span>
+        </td>
+        <td>
+          <span class="badge ${u.is_active?'badge-approved':'badge-rejected'}">${u.is_active?'Active':'Deactivated'}</span>
+        </td>
+        <td style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">${u.date_joined ? u.date_joined.split(' ')[0] : '—'}</td>
+        <td>
+          ${isAdmin ? `<span style="font-size:12px;color:var(--text-secondary);font-family:var(--font-mono)">—</span>` : `
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              ${u.role !== 'seeker' ? `<button class="btn btn-sm btn-outline" onclick="changeUserRole(${u.id},'seeker')" title="Change to Seeker">→ Seeker</button>` : ''}
+              ${u.role !== 'owner' ? `<button class="btn btn-sm btn-outline" onclick="changeUserRole(${u.id},'owner')" title="Change to Owner">→ Owner</button>` : ''}
+              <button class="btn btn-sm ${u.is_active?'btn-danger':'btn-green'}" onclick="toggleUserActive(${u.id},${u.is_active?0:1})">
+                ${u.is_active?'Deactivate':'Activate'}
+              </button>
+            </div>
+          `}
+        </td>
+      </tr>`;
+  }
+
   return `
   <div class="dash-layout">
     ${adminSidebar('users')}
     <div class="dash-main">
       <h2>User management</h2>
-      <p class="page-sub">${users.length} registered users</p>
+      <p class="page-sub">Manage roles and access for all ${users.length} registered users</p>
+
+      <div class="stat-cards" style="margin-bottom:28px">
+        <div class="stat-card"><div class="num">${seekers.length}</div><div class="label">Seekers</div></div>
+        <div class="stat-card"><div class="num">${owners.length}</div><div class="label">Owners</div></div>
+        <div class="stat-card"><div class="num">${admins.length}</div><div class="label">Admins</div></div>
+        <div class="stat-card"><div class="num">${users.filter(u=>u.is_active).length}</div><div class="label">Active</div></div>
+      </div>
+
+      <div style="background:var(--bg-deep);border:1px solid var(--border);padding:14px 18px;margin-bottom:24px;font-size:13px;color:var(--text-secondary)">
+        <strong style="color:var(--text-primary)">Role change rules:</strong> Admins cannot have their role changed. Changing a user's role (Seeker ↔ Owner) takes effect immediately. Deactivated users cannot log in.
+      </div>
+
       <table>
-        <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
-        ${users.map(u => `
-          <tr>
-            <td>${u.full_name}</td>
-            <td>${u.email}</td>
-            <td>
-              <select onchange="changeUserRole(${u.id}, this.value)" ${u.role==='admin'?'disabled':''}>
-                <option value="seeker" ${u.role==='seeker'?'selected':''}>Seeker</option>
-                <option value="owner" ${u.role==='owner'?'selected':''}>Owner</option>
-                <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
-              </select>
-            </td>
-            <td><span class="badge ${u.is_active?'badge-approved':'badge-rejected'}">${u.is_active?'active':'deactivated'}</span></td>
-            <td>${u.date_joined}</td>
-            <td>
-              ${u.role!=='admin' ? `<button class="btn btn-sm btn-outline" onclick="toggleUserActive(${u.id}, ${u.is_active?0:1})">${u.is_active?'Deactivate':'Activate'}</button>` : ''}
-            </td>
-          </tr>
-        `).join("")}
+        <tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+        ${users.map(u => userRow(u)).join("")}
       </table>
     </div>
   </div>`;
 }
 
 async function changeUserRole(id, role) {
-  await api(`/admin/users/${id}`, { method: "PATCH", body: { role } });
-  toast("Role updated");
-  render();
-}
+  try {
+    await api(`/admin/users/${id}`, { method: "PATCH", body: { role } });
+    toast(`Role changed to ${role} ✓`);
+    render();
+  } catch(e) {
+    toast(e.detail || "Could not change role");
+  }
+} 
 async function toggleUserActive(id, active) {
-  await api(`/admin/users/${id}`, { method: "PATCH", body: { is_active: !!active } });
-  toast("User updated");
-  render();
+  try {
+    await api(`/admin/users/${id}`, { method: "PATCH", body: { is_active: !!active } });
+    toast(active ? "User activated ✓" : "User deactivated ✓");
+    render();
+  } catch(e) {
+    toast(e.detail || "Could not update user");
+  }
 }
 
 // ============================================================
@@ -1342,6 +2386,10 @@ async function render() {
     if (route === "/") content = pageHome();
     else if (route === "/login") content = pageLogin();
     else if (route === "/register") content = pageRegister();
+    else if (route === "/about") content = pageAbout();
+    else if (route === "/contact") content = pageContact();
+    else if (route === "/blog") content = await pageBlogList();
+    else if (route.startsWith("/blog/")) content = await pageBlogDetail(route.split("/")[2]);
     else if (route === "/map") content = await pageMap();
     else if (route.startsWith("/properties/")) content = await pagePropertyDetail(route.split("/")[2]);
     else if (route === "/dashboard/owner") {
@@ -1364,6 +2412,23 @@ async function render() {
       if (!u || u.role !== 'admin') return navigate('/login');
       content = await pageAdminOverview();
     }
+    else if (route === "/admin/blog") {
+      if (!u || u.role !== 'admin') return navigate('/login');
+      content = await pageAdminBlog();
+    }
+    else if (route === "/admin/blog/new") {
+      if (!u || u.role !== 'admin') return navigate('/login');
+      content = pageAdminBlogForm();
+    }
+    else if (route.startsWith("/admin/blog/edit/")) {
+      if (!u || u.role !== 'admin') return navigate('/login');
+      const postId = route.split("/")[4];
+      content = pageAdminBlogForm(postId);
+    }
+    else if (route === "/admin/listings") {
+      if (!u || u.role !== 'admin') return navigate('/login');
+      content = await pageAdminListings();
+    }
     else if (route === "/admin/approvals") {
       if (!u || u.role !== 'admin') return navigate('/login');
       content = await pageAdminApprovals();
@@ -1382,6 +2447,7 @@ async function render() {
       if (u.role === 'owner') return navigate('/dashboard/owner');
       if (u.role === 'seeker') return navigate('/dashboard/seeker/requests');
       if (u.role === 'admin') return navigate('/admin');
+      return navigate('/login');
     }
     else content = `<div class="page"><div class="empty-state"><div class="icon">404</div>Page not found.</div></div>`;
   } catch (e) {
@@ -1393,6 +2459,7 @@ async function render() {
   attachHandlers();
   if (route === "/") loadHomeStats();
   if (route === "/map") loadMapProperties();
+  if (route.startsWith("/admin/blog/edit/")) loadBlogPostForEdit(route.split("/")[4]);
 }
 
 function attachHandlers() {
@@ -1412,7 +2479,10 @@ function attachHandlers() {
       const fd = new FormData(loginForm);
       try {
         STATE.user = await api("/auth/login", { method: "POST", body: { email: fd.get("email"), password: fd.get("password") } });
-        navigate("/dashboard");
+        const role = STATE.user.role;
+        if (role === 'admin') navigate('/admin');
+        else if (role === 'owner') navigate('/dashboard/owner');
+        else navigate('/dashboard/seeker/requests');
       } catch (err) {
         document.getElementById("app").innerHTML = shell(pageLogin(err.detail || "Login failed"));
         attachHandlers();
@@ -1431,7 +2501,9 @@ function attachHandlers() {
           full_name: fd.get("full_name"), email: fd.get("email"),
           password: fd.get("password"), role: fd.get("role")
         }});
-        navigate("/dashboard");
+        const role = STATE.user.role;
+        if (role === 'owner') navigate('/dashboard/owner');
+        else navigate('/dashboard/seeker/requests');
       } catch (err) {
         document.getElementById("app").innerHTML = shell(pageRegister(err.detail || "Registration failed"));
         attachHandlers();
@@ -1446,6 +2518,29 @@ function attachHandlers() {
       e.preventDefault();
       submitUpload(uploadForm);
     });
+  }
+
+  // contact form
+  const contactForm = document.getElementById("contact-form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", e => {
+      e.preventDefault();
+      toast("Thank you! We'll get back to you soon.");
+      contactForm.reset();
+    });
+  }
+
+  // blog form
+  const blogForm = document.getElementById("blog-form");
+  if (blogForm) {
+    console.log("Blog form found, attaching submit handler");
+    blogForm.addEventListener("submit", e => {
+      console.log("Blog form submitted");
+      e.preventDefault();
+      submitBlogPost(blogForm);
+    });
+  } else {
+    console.log("Blog form not found on page");
   }
 }
 
